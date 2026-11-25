@@ -4,6 +4,7 @@ Generates 384-dimensional dense vectors using all-MiniLM-L6-v2,
 verifies dimensions and serializes to 1536-byte float32 BLOBs.
 """
 
+from functools import lru_cache
 import os
 from typing import List, Optional
 import numpy as np
@@ -35,6 +36,32 @@ def get_embedding_model(model_name: str = MODEL_NAME) -> SentenceTransformer:
             # Fallback if local_files_only raises
             _CACHED_MODEL = SentenceTransformer(model_name)
     return _CACHED_MODEL
+
+
+@lru_cache(maxsize=256)
+def _encode_query_cached(text: str, model_name: str) -> np.ndarray:
+    model = get_embedding_model(model_name)
+    vec = model.encode(
+        text,
+        convert_to_numpy=True,
+        normalize_embeddings=True,
+        show_progress_bar=False,
+    ).astype(np.float32, copy=False)
+    vec.setflags(write=False)
+    return vec
+
+
+def encode_query(text: str, model_name: str = MODEL_NAME) -> np.ndarray:
+    """Encode a query string into a cached, read-only L2-normalized float32 (384,) vector.
+
+    Normalizes default model_name before LRU lookup so 1-arg and 2-arg callers
+    share the exact same cache entry across M2.1 and M1/M2.2.
+    """
+    return _encode_query_cached(text, model_name)
+
+
+encode_query.cache_info = _encode_query_cached.cache_info  # type: ignore[attr-defined]
+encode_query.cache_clear = _encode_query_cached.cache_clear  # type: ignore[attr-defined]
 
 
 def generate_embeddings(

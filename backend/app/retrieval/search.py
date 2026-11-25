@@ -5,6 +5,7 @@ ranks candidate passages, applies configurable similarity thresholds, and manage
 """
 
 from dataclasses import dataclass, field
+import json
 import sqlite3
 import uuid
 from typing import Any, Dict, List, Optional
@@ -12,7 +13,7 @@ import numpy as np
 
 from backend.app.database.connection import get_connection
 from backend.app.database.models import Query, QueryType, RetrievalResult
-from backend.app.ingestion.embedder import get_embedding_model
+from backend.app.ingestion.embedder import encode_query, get_embedding_model
 
 DEFAULT_SIMILARITY_THRESHOLD = 0.35
 MODEL_NAME = "all-MiniLM-L6-v2"
@@ -87,12 +88,10 @@ class SemanticSearchEngine:
         if not rows:
             return np.empty((0, 384), dtype=np.float32), []
 
-        vector_list = []
+        matrix = np.empty((len(rows), 384), dtype=np.float32)
         meta_list = []
-        for r in rows:
-            blob = r["vector_blob"]
-            vec = np.frombuffer(blob, dtype=np.float32)
-            vector_list.append(vec)
+        for i, r in enumerate(rows):
+            matrix[i] = np.frombuffer(r["vector_blob"], dtype=np.float32)
             meta_list.append(
                 {
                     "chunk_id": r["chunk_id"],
@@ -105,7 +104,6 @@ class SemanticSearchEngine:
                 }
             )
 
-        matrix = np.vstack(vector_list).astype(np.float32)
         return matrix, meta_list
 
     def search(
@@ -163,25 +161,22 @@ class SemanticSearchEngine:
                     self._log_query(conn, payload)
                 return payload
 
-            # 2. Generate normalized 384-D query embedding
-            model = get_embedding_model(MODEL_NAME)
-            query_vec = model.encode(
-                cleaned_query,
-                convert_to_numpy=True,
-                normalize_embeddings=True,
-                show_progress_bar=False,
-            ).astype(np.float32)
+            # 2. Fetch cached/computed normalized 384-D query embedding (avoids duplicate encoding with M2.1)
+            query_vec = encode_query(cleaned_query, MODEL_NAME)
 
-            if len(query_vec.shape) == 1:
-                query_vec = np.expand_dims(query_vec, axis=0)
+            # 3. Vectorized Dot-Product Cosine Similarity: S = D · q (both L2-normalized)
+            scores = matrix @ query_vec
 
-            # 3. Vectorized Dot-Product Cosine Similarity: S = Q · D^T
-            # Both vectors are L2-normalized, so dot product is exact cosine similarity
-            scores = np.dot(query_vec, matrix.T).flatten()
+            # 4. Select Top-K in O(N + K log K) via np.argpartition instead of full O(N log N) sort
+            k = max(1, min(top_k, total_chunks))
+            if k < total_chunks:
+                top_unsorted = np.argpartition(-scores, k - 1)[:k]
+                # Deterministic descending order (tie-break by original index)
+                sorted_indices = sorted(top_unsorted.tolist(), key=lambda idx: (-float(scores[idx]), idx))
+            else:
+                sorted_indices = np.argsort(-scores, kind="stable").tolist()
 
-            # 4. Sort descending by similarity score
-            sorted_indices = np.argsort(-scores)
-            max_score = float(scores[sorted_indices[0]]) if len(sorted_indices) > 0 else -1.0
+            max_score = float(scores[sorted_indices[0]]) if sorted_indices else -1.0
 
             # 5. Threshold Filtering
             has_sufficient = max_score >= similarity_threshold
@@ -195,6 +190,14 @@ class SemanticSearchEngine:
                     break
                 
                 m = meta_list[idx]
+                parsed_meta: Dict[str, Any] = {}
+                raw_meta_json = m.get("metadata_json")
+                if raw_meta_json:
+                    try:
+                        parsed_meta = json.loads(raw_meta_json) if isinstance(raw_meta_json, str) else dict(raw_meta_json)
+                    except (ValueError, TypeError):
+                        parsed_meta = {}
+
                 chunk_obj = RetrievedChunk(
                     chunk_id=m["chunk_id"],
                     document_id=m["document_id"],
@@ -204,6 +207,7 @@ class SemanticSearchEngine:
                     text=m["text"],
                     similarity_score=round(score, 4),
                     rank=rank,
+                    metadata=parsed_meta,
                 )
                 candidate_chunks.append(chunk_obj)
                 rank += 1

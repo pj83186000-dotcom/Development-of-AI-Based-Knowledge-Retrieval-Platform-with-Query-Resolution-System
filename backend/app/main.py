@@ -13,6 +13,10 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.app.api.upload import router as upload_router
 from backend.app.api.retrieve import router as retrieve_router
+from backend.app.api.query_understanding import router as query_understanding_router
+from backend.app.api.retrieval_agent import router as retrieval_agent_router
+from backend.app.api.response_generation import router as response_generation_router
+from backend.app.api.orchestrator import router as orchestrator_router
 from backend.app.database.connection import init_db
 
 
@@ -42,6 +46,10 @@ app.add_middleware(
 # Register API routers
 app.include_router(upload_router)
 app.include_router(retrieve_router)
+app.include_router(query_understanding_router)
+app.include_router(retrieval_agent_router)
+app.include_router(response_generation_router)
+app.include_router(orchestrator_router)
 
 # Mount documentation directory for PDF downloads
 doc_dir = Path("documentation")
@@ -61,6 +69,10 @@ def root():
             "list": "GET /api/documents/list",
             "retrieve": "POST /api/query/retrieve",
             "evaluate": "POST /api/query/evaluate",
+            "understand": "POST /api/query/understand",
+            "agent_retrieve": "POST /api/agents/retrieve",
+            "agent_generate": "POST /api/agents/generate",
+            "resolve": "POST /api/query/resolve",
             "docs": "GET /docs",
         },
     }
