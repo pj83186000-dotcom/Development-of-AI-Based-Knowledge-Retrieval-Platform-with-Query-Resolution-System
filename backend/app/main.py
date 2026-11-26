@@ -78,9 +78,9 @@ def root():
     }
 
 
-@app.get("/", summary="Milestone 1 Interactive Web Dashboard")
+@app.get("/", summary="RAG Knowledge Assistant Dashboard")
 def get_root_or_dashboard(request: Request):
-    """Serve the Milestone 1 Dashboard to web browsers, or JSON health status to API clients."""
+    """Serve the Nexus AI Dashboard to web browsers, or JSON health status to API clients."""
     accept = request.headers.get("accept", "")
     if "application/json" in accept and "text/html" not in accept:
         return JSONResponse(root())

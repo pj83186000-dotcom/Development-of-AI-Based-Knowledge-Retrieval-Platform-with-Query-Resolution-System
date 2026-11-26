@@ -653,3 +653,131 @@ def test_answer_quality_filters_fragments_orders_steps_and_balances_comparisons(
     assert "100; diastolic_min_mmhg" not in res_partial.generated_answer
     assert "adults" in res_partial.generated_answer.lower()
     assert "does not contain direct evidence" in res_partial.generated_answer.lower()
+
+
+# =====================================================================
+# 7. Grounded Safeguards: Unsupported, Weak, Contradictory & Missing Evidence
+# =====================================================================
+
+def test_unsupported_out_of_domain_question_clear_refusal(
+    rga_agent: ResponseGenerationAgent,
+):
+    """Verify out-of-domain questions with no retrieved evidence produce explicit refusal without hallucination."""
+    res = rga_agent.generate_response(
+        query="What is the recipe for baking chocolate chip cookies in an antique clay oven?",
+        query_type=QueryType.PROCEDURAL,
+        retrieved_chunks=[],
+        relevance_scores=[],
+    )
+    assert res.generation_status == GenerationStatus.UNAVAILABLE
+    assert res.groundedness_status == GroundednessStatus.INSUFFICIENT_EVIDENCE
+    assert res.has_sufficient_evidence is False
+    assert res.citations == []
+    assert res.confidence.level == ConfidenceLevel.LOW
+    assert res.confidence.is_calibrated_probability is False
+    assert "does not contain sufficiently relevant evidence" in res.generated_answer.lower() or "cannot provide a grounded answer" in res.generated_answer.lower()
+    assert res.unavailable_message is not None
+
+
+def test_weak_retrieval_below_custom_threshold_rejected(
+    rga_agent: ResponseGenerationAgent,
+):
+    """Verify chunks below a custom high similarity threshold are strictly rejected."""
+    subpar_chunk = RetrievedPassage(
+        chunk_id="chk_sub_01",
+        document_id="doc_sub_01",
+        document_name="network_security_policy.pdf",
+        domain="cloud_devops",
+        chunk_index=0,
+        rank=1,
+        text="Network traffic is monitored using perimeter firewall rules.",
+        similarity_score=0.42,
+    )
+    res = rga_agent.generate_response(
+        query="How to configure mutual TLS 1.3 encryption across all microservices?",
+        query_type=QueryType.PROCEDURAL,
+        retrieved_chunks=[subpar_chunk],
+        relevance_scores=[0.42],
+        min_relevance_threshold=0.60,
+    )
+    assert res.generation_status == GenerationStatus.UNAVAILABLE
+    assert res.groundedness_status == GroundednessStatus.INSUFFICIENT_EVIDENCE
+    assert res.has_sufficient_evidence is False
+    assert res.citations == []
+    assert "0.60" in res.unavailable_message or "threshold" in res.unavailable_message.lower()
+
+
+def test_contradictory_evidence_preserves_both_sources_without_fabrication(
+    rga_agent: ResponseGenerationAgent,
+):
+    """Verify that when retrieved passages present differing policies, both sources are cited."""
+    chunk_v1 = RetrievedPassage(
+        chunk_id="chk_policy_v1",
+        document_id="doc_v1",
+        document_name="policy_v1.txt",
+        domain="cloud_devops",
+        chunk_index=0,
+        rank=1,
+        text="Session idle timeout policy is set to 15 minutes across all corporate bastion servers.",
+        similarity_score=0.78,
+    )
+    chunk_v2 = RetrievedPassage(
+        chunk_id="chk_policy_v2",
+        document_id="doc_v2",
+        document_name="policy_v2.txt",
+        domain="cloud_devops",
+        chunk_index=1,
+        rank=2,
+        text="Updated zero trust policy specifies session idle timeout must be 30 minutes for administrator consoles.",
+        similarity_score=0.74,
+    )
+    res = rga_agent.generate_response(
+        query="What is the corporate session idle timeout policy?",
+        query_type=QueryType.FACTUAL,
+        retrieved_chunks=[chunk_v1, chunk_v2],
+        relevance_scores=[0.78, 0.74],
+    )
+    assert res.generation_status == GenerationStatus.ANSWERED
+    assert res.groundedness_status == GroundednessStatus.GROUNDED
+    assert len(res.citations) >= 2
+    doc_names = {c.document_name for c in res.citations}
+    assert "policy_v1.txt" in doc_names
+    assert "policy_v2.txt" in doc_names
+    assert "15 minutes" in res.generated_answer
+    assert "30 minutes" in res.generated_answer
+
+
+def test_citation_correctness_and_source_integrity(
+    rga_agent: ResponseGenerationAgent,
+):
+    """Verify that citations contain exact chunk IDs, document names, scores, and page/section numbers."""
+    chunk = RetrievedPassage(
+        chunk_id="chunk-abc-123",
+        document_id="doc-xyz-789",
+        document_name="clinical_trial_protocol.txt",
+        domain="healthcare",
+        chunk_index=3,
+        rank=1,
+        text="Eligible patients must be aged 18 to 65 with confirmed laboratory biomarker diagnosis.",
+        similarity_score=0.88,
+        page_number=4,
+        section="Inclusion Criteria",
+    )
+    res = rga_agent.generate_response(
+        query="What are the patient age eligibility criteria for the clinical trial?",
+        query_type=QueryType.FACTUAL,
+        retrieved_chunks=[chunk],
+        relevance_scores=[0.88],
+    )
+    assert res.generation_status == GenerationStatus.ANSWERED
+    assert len(res.citations) == 1
+    cit = res.citations[0]
+    assert cit.document_id == "doc-xyz-789"
+    assert cit.chunk_id == "chunk-abc-123"
+    assert cit.document_name == "clinical_trial_protocol.txt"
+    assert cit.chunk_index == 3
+    assert cit.page_number == 4
+    assert cit.section == "Inclusion Criteria"
+    assert cit.relevance_score == 0.88
+    assert res.confidence.is_calibrated_probability is False
+

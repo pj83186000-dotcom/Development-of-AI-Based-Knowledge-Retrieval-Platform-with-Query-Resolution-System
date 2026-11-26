@@ -33,6 +33,7 @@ from backend.app.agents.retrieval_agent import (
     MAX_TOP_K,
     RetrievalAgent,
     RetrievalStatus,
+    RetrievedPassage,
     SourceMetadata,
 )
 
@@ -84,6 +85,10 @@ class OrchestrationResponse(BaseModel):
         default_factory=list,
         description="Preserved M2.2 source metadata for retrieved chunks",
     )
+    retrieved_chunks: List[RetrievedPassage] = Field(
+        default_factory=list,
+        description="Ranked retrieved passages with full text content and metadata",
+    )
     num_retrieved_sources: int = Field(default=0, ge=0, description="Number of retrieved sources")
     retrieval_status: Optional[RetrievalStatus] = Field(
         default=None,
@@ -110,6 +115,14 @@ class OrchestrationResponse(BaseModel):
     has_sufficient_evidence: bool = Field(
         default=False,
         description="True when retrieved knowledge base evidence supported a grounded answer",
+    )
+    missing_information_note: Optional[str] = Field(
+        default=None,
+        description="Explicit note on information missing from the retrieved evidence (partial answering)",
+    )
+    unavailable_message: Optional[str] = Field(
+        default=None,
+        description="Explicit user-facing message when evidence is unavailable",
     )
     error: Optional[OrchestrationError] = Field(
         default=None,
@@ -368,6 +381,7 @@ class QueryResolutionOrchestrator:
             original_query=query,
             query_classification=classification,
             retrieved_sources=retrieval.source_metadata,
+            retrieved_chunks=retrieval.retrieved_chunks,
             num_retrieved_sources=retrieval.num_retrieved_chunks,
             retrieval_status=retrieval.retrieval_status,
             generated_answer=generation.generated_answer,
@@ -377,6 +391,8 @@ class QueryResolutionOrchestrator:
             groundedness_status=generation.groundedness_status,
             clarification_required=False,
             has_sufficient_evidence=generation.has_sufficient_evidence,
+            missing_information_note=getattr(generation, "unavailable_message", None),
+            unavailable_message=getattr(generation, "unavailable_message", None),
             error=None,
             session_id=active_session,
         )

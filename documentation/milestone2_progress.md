@@ -430,5 +430,28 @@ Let $L$ = query length, $P$ = lexical rule count (constant), $N$ = indexed chunk
 
 ## Milestone 2 Boundaries & Next Steps
 
-* **Current State**: Milestone 2 (M2.1, M2.2, M2.3, M2.4) is audited, optimized, verified (`112/112` passing), and backward compatible with all Milestone 1 endpoints.
+* **Current State**: Milestone 2 (M2.1, M2.2, M2.3, M2.4) is audited, optimized, verified (**116 / 116 passing**), and backward compatible with all Milestone 1 endpoints.
 * **Important Restriction**: **Milestone 3** (Clarification Agent, Conversation Memory, and Voice Interface) has **not** been started and awaits explicit user review and approval.
+
+---
+
+## Adaptation to RAG Knowledge Assistant ("Nexus AI")
+
+### Overview
+In accordance with design and workflow specifications, the Milestone 2 presentation and orchestration layers were adapted to match the **Nexus AI** reference interfaces:
+- **Left Sidebar**: Permanent workspace navigation (`Overview`, `Knowledge Base`, `Ask Documents`, `Retrieval Explorer`, `Evaluation`) with active dot indicators and workspace profile badge.
+- **Top Bar**: Workspace title, subtitle, and live `• Workspace active` status indicator.
+- **Overview Dashboard**: 4 KPI cards (`Documents Processed`, `Knowledge Chunks`, `Queries Executed`, `Embedding Dimensions: 384 all-MiniLM-L6-v2`), dynamic recent documents list with `✓ Reused and indexed` status badges, and AI Workspace callout card.
+- **Ask Documents**: Grounded response cards displaying user question, synthesized grounded answer, transparent application-level confidence metric, and separated evidence cards per retrieved chunk.
+- **Structured Data / Ticket Cards**: When CSV tabular passages are retrieved, renders clean dark-themed tables with `TICKET ID`, `CATEGORY`, `ISSUE`, `RESOLUTION`, `PRIORITY` (`Medium`/`P2` in amber pills), `STATUS` (`Open`/`P1` in blue/amber pills), chunk ID, relevance scores, and instant clipboard `Copy passage` actions.
+- **Removed Prototype & Swagger Labels**: Removed visible Swagger / OpenAPI testing navigation links from the user dashboard and stripped prototype labels while maintaining backend FastAPI `/docs` routes for automated testing.
+- **Grounded Safeguards**: Added tests for unsupported question refusal, weak retrieval cutoff, contradictory multi-source preservation, and citation integrity.
+
+### Final Verification
+- **Total Test Suite**: **116 / 116 passed** (`23.55s`):
+  - Milestone 1 Ingestion, Extraction & Retrieval: **51 / 51 passed**
+  - M2.1 Query Understanding Agent: **19 / 19 passed**
+  - M2.2 Retrieval Agent: **15 / 15 passed**
+  - M2.3 Response Generation Agent: **19 / 19 passed** (including 4 new grounded safeguard tests)
+  - M2.4 Orchestration Layer: **12 / 12 passed**
+
