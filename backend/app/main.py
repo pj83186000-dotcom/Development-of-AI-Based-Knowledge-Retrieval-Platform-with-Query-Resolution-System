@@ -73,7 +73,13 @@ def get_root_or_dashboard(request: Request):
     if not index_file.exists():
         index_file = Path("frontend/index.html")
     if index_file.exists():
-        return FileResponse(index_file)
+        return FileResponse(
+            index_file,
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                "Pragma": "no-cache",
+            },
+        )
     return JSONResponse(root())
 
 

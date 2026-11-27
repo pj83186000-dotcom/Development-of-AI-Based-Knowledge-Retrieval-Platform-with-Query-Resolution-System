@@ -141,6 +141,7 @@ def test_dashboard_html_meets_ui_requirements():
     with TestClient(app) as client:
         res = client.get("/", headers={"accept": "text/html"})
     assert res.status_code == 200
+    assert "no-store" in res.headers.get("cache-control", "")
     html = res.text
     assert "RAG Knowledge Assistant" in html
     assert "Milestone 1" not in html
