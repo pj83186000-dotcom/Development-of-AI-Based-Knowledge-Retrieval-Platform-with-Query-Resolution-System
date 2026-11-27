@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Knowledge Assistant</title>
+    <style>
+        :root {
+            --bg-base: #0a0d14;
+            --bg-sidebar: #0e131f;
+            --bg-surface: #121826;
+            --bg-card: #151e30;
+            --bg-input: #0b101c;
+
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-medium: rgba(255, 255, 255, 0.12);
+
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-hover: #4f46e5;
+            --primary-bg: rgba(99, 102, 241, 0.12);
+
+            --accent-cyan: #38bdf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+        }
+
+        .sidebar-top {
+            padding: 1.5rem 1.25rem;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .brand-text h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+
+        .brand-text p {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .nav-section-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+            padding-left: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 0.85rem;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-item.active {
+            color: #ffffff;
+            background: rgba(99, 102, 241, 0.18);
+            border-color: rgba(99, 102, 241, 0.4);
+            font-weight: 600;
+        }
+
+        .nav-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            display: none;
+        }
+
+        .nav-item.active .nav-dot {
+            display: block;
+        }
+
+        .sidebar-bottom {
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .workspace-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .profile-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .profile-info h4 {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .profile-info p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Wrapper */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .top-bar {
+            padding: 1.25rem 2.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(14, 19, 31, 0.85);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .top-title h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .top-title p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .workspace-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 999px;
+            padding: 0.35rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #34d399;
+        }
+
+        .btn-quick-add {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-quick-add:hover {
+            background: var(--primary-hover);
+        }
+
+        .page-content {
+            padding: 2rem 2.25rem;
+            flex: 1;
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Cards & Grids */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        @media (max-width: 1100px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 650px) {
+            .kpi-row { grid-template-columns: 1fr; }
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .kpi-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .kpi-icon-purple { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+        .kpi-icon-teal { background: rgba(20, 184, 166, 0.15); color: #2dd4bf; border: 1px solid rgba(20, 184, 166, 0.3); }
+        .kpi-icon-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .kpi-icon-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .kpi-details .kpi-num {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+
+        .kpi-details .kpi-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .kpi-details .kpi-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 950px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        /* Forms */
+        .form-group { margin-bottom: 1.1rem; }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        textarea, input[type="text"], input[type="number"], select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            color: var(--text-main);
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        textarea:focus, input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-outline:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Dropzone */
+        .dropzone {
+            border: 2px dashed rgba(99, 102, 241, 0.4);
+            border-radius: var(--radius-lg);
+            background: rgba(99, 102, 241, 0.04);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .dropzone-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .dropzone h4 { font-size: 0.95rem; font-weight: 600; color: #ffffff; margin-bottom: 0.25rem; }
+        .dropzone p { font-size: 0.78rem; color: var(--text-muted); }
+
+        /* Evidence Cards */
+        .evidence-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .evidence-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.15rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .doc-identity {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .doc-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(139, 92, 246, 0.18);
+            color: #c084fc;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .doc-names h3 { font-size: 0.98rem; font-weight: 700; color: #ffffff; }
+        .doc-names p { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+        .result-rank-badge {
+            background: rgba(139, 92, 246, 0.2);
+            color: #d8b4fe;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 999px;
+            padding: 0.25rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .evidence-body {
+            background: rgba(11, 16, 28, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+        }
+
+        .evidence-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .evidence-title-row h4 { font-size: 0.92rem; font-weight: 700; color: #ffffff; }
+        .evidence-title-row p { font-size: 0.75rem; color: var(--text-muted); }
+
+        .format-badge {
+            background: rgba(20, 184, 166, 0.15);
+            color: #2dd4bf;
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            border-radius: 999px;
+            padding: 0.2rem 0.65rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .evidence-text-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            white-space: pre-line;
+        }
+
+        .table-responsive { overflow-x: auto; margin-top: 0.5rem; }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            text-align: left;
+        }
+
+        .styled-table th {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .styled-table td {
+            padding: 0.7rem 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+        }
+
+        .pill-tag {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .pill-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .pill-blue { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+
+        .evidence-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding-top: 0.25rem;
+        }
+
+        .metrics-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .metric-item { display: flex; align-items: center; gap: 0.35rem; }
+
+        .code-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 0.12rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.76rem;
+            color: #e2e8f0;
+        }
+
+        .btn-copy-passage {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-sm);
+            padding: 0.4rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-copy-passage:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+
+        .explore-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--primary-light);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .explore-link:hover { text-decoration: underline; }
+
+        /* Answer Card */
+        .answer-hero-card {
+            background: linear-gradient(180deg, #161e32 0%, #111827 100%);
+            border: 1px solid var(--border-medium);
+            border-left: 4px solid var(--primary);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .answer-hero-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .answer-hero-header h3 { font-size: 1rem; font-weight: 700; color: #ffffff; }
+
+        .confidence-tag {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-light);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: 999px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .answer-hero-text {
+            font-size: 0.96rem;
+            line-height: 1.68;
+            color: #f1f5f9;
+            margin-bottom: 1rem;
+            white-space: pre-line;
+        }
+
+        .confidence-disclaimer {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 0.65rem;
+        }
+
+        /* Document Table */
+        .doc-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+
+        .doc-table th {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .doc-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+        }
+
+        .badge-doc-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 999px;
+            padding: 0.2rem 0.65rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .alert {
+            border-radius: var(--radius-md);
+            padding: 1rem 1.25rem;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .alert-warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fef08a; }
+        .alert-info { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); color: #bae6fd; }
+        .alert-success { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #1e1b4b;
+            color: #ffffff;
+            border: 1px solid var(--primary);
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="brand-header">
+                <div class="brand-icon">✦</div>
+                <div class="brand-text">
+                    <h2>RAG Knowledge</h2>
+                    <p>Assistant</p>
+                </div>
+            </div>
+
+            <div class="nav-section-title">Workspace</div>
+            <nav class="nav-menu">
+                <div class="nav-item active" data-tab="overview-tab" onclick="switchNav('overview-tab', this)">
+                    <div class="nav-item-content"><span>📊</span><span>Overview</span></div>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-item" data-tab="knowledge-tab" onclick="switchNav('knowledge-tab', this)">
+                    <div class="nav-item-content"><span>📁</span><span>Knowledge Base</span></div>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-item" data-tab="ask-tab" onclick="switchNav('ask-tab', this)">
+                    <div class="nav-item-content"><span>💬</span><span>Ask Documents</span></div>
+                    <span class="nav-dot"></span>
+                </div>
+                <div class="nav-item" data-tab="explorer-tab" onclick="switchNav('explorer-tab', this)">
+                    <div class="nav-item-content"><span>🔍</span><span>Retrieval Evidence</span></div>
+                    <span class="nav-dot"></span>
+                </div>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="workspace-profile">
+                <div class="profile-avatar">R</div>
+                <div class="profile-info">
+                    <h4>RAG Assistant</h4>
+                    <p>Evidence-grounded QA</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="top-title">
+                <h1 id="page-heading">RAG Knowledge Assistant</h1>
+                <p id="page-subheading">Upload documents and ask evidence-grounded questions.</p>
+            </div>
+            <div class="top-actions">
+                <button class="btn-quick-add" onclick="switchNav('knowledge-tab')">
+                    <span>+</span> Upload document
+                </button>
+                <div class="workspace-status-badge">
+                    <span class="status-dot"></span> Workspace active
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- TAB 1: OVERVIEW -->
+            <div id="overview-tab" class="tab-panel active">
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <div class="kpi-icon-box kpi-icon-purple">📄</div>
+                        <div class="kpi-details">
+                            <div class="kpi-num" id="kpi-doc-count">0</div>
+                            <div class="kpi-label">Documents Indexed</div>
+                            <div class="kpi-sub">Active knowledge base</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon-box kpi-icon-teal">🗄️</div>
+                        <div class="kpi-details">
+                            <div class="kpi-num" id="kpi-chunk-count">0</div>
+                            <div class="kpi-label">Knowledge Chunks</div>
+                            <div class="kpi-sub">Indexed text passages</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon-box kpi-icon-amber">🔍</div>
+                        <div class="kpi-details">
+                            <div class="kpi-num" id="kpi-query-count">0</div>
+                            <div class="kpi-label">Queries Executed</div>
+                            <div class="kpi-sub">This session</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon-box kpi-icon-green">⚡</div>
+                        <div class="kpi-details">
+                            <div class="kpi-num">384-D</div>
+                            <div class="kpi-label">Vector Index</div>
+                            <div class="kpi-sub">all-MiniLM-L6-v2</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Knowledge Base</span>
+                            <a class="explore-link" onclick="switchNav('knowledge-tab')">Manage documents &gt;</a>
+                        </div>
+                        <div id="overview-recent-docs">
+                            <p style="color:var(--text-muted); font-size:0.85rem; padding:1.5rem 0; text-align:center;">Loading indexed documents...</p>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background: linear-gradient(145deg, #151e30 0%, #1e1b4b 100%);">
+                        <div class="card-header" style="border-bottom-color: rgba(255,255,255,0.08);">
+                            <span class="card-title" style="color: #c084fc;">✨ Evidence-Grounded QA</span>
+                        </div>
+                        <div style="padding: 0.25rem 0;">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; color: #ffffff; margin-bottom: 0.6rem;">Ask your uploaded documents</h3>
+                            <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 1.4rem;">
+                                Upload PDF, DOCX, TXT, or CSV documents and ask factual, procedural, or comparative questions with verifiable source citations and chunk-level evidence.
+                            </p>
+                            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                                <button class="btn btn-primary" onclick="switchNav('ask-tab')">Ask Documents ➔</button>
+                                <button class="btn btn-outline" onclick="switchNav('knowledge-tab')">Upload Documents</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: KNOWLEDGE BASE / UPLOAD DOCUMENTS -->
+            <div id="knowledge-tab" class="tab-panel">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">📤 Upload Document</span>
+                            <span class="format-badge">PDF • DOCX • TXT • CSV</span>
+                        </div>
+
+                        <div class="dropzone" id="drop-area" onclick="document.getElementById('file-input').click()">
+                            <div class="dropzone-icon">📁</div>
+                            <h4>Click to select a file or drag and drop</h4>
+                            <p>Supports .pdf, .docx, .txt, .csv (up to 10 MB)</p>
+                            <input type="file" id="file-input" accept=".pdf,.docx,.txt,.csv" style="display: none;" onchange="handleFileSelected(this.files[0])">
+                        </div>
+                        <p id="selected-filename" style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: var(--accent-cyan); text-align: center;"></p>
+
+                        <div class="grid-2" style="margin-top: 1.25rem;">
+                            <div class="form-group">
+                                <label for="upload-domain">Domain</label>
+                                <select id="upload-domain">
+                                    <option value="general">General</option>
+                                    <option value="cloud_devops">Cloud &amp; DevOps</option>
+                                    <option value="healthcare">Healthcare &amp; Clinical</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="chunk-size-input">Chunk Size (chars)</label>
+                                <input type="number" id="chunk-size-input" value="400" min="150" max="2000">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" id="upload-btn" style="width: 100%;" onclick="uploadDocument()">
+                            📥 Upload &amp; Index Document
+                        </button>
+                        <div id="upload-feedback" style="margin-top: 1rem;"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">📚 Indexed Documents</span>
+                            <button class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size:0.8rem;" onclick="loadDocumentList()">🔄 Refresh</button>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="doc-table">
+                                <thead>
+                                    <tr>
+                                        <th>Document Name</th>
+                                        <th>Domain</th>
+                                        <th>Chunks</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doc-table-body">
+                                    <tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding: 2rem;">Loading documents...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ASK DOCUMENTS -->
+            <div id="ask-tab" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">💬 Ask Documents</span>
+                        <span class="format-badge">Evidence-Grounded RAG</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="query-input">Question</label>
+                        <textarea id="query-input" rows="3" placeholder="Ask a factual, procedural, or comparative question about your uploaded documents..."></textarea>
+                    </div>
+
+                    <div class="grid-3" style="margin-bottom: 1rem;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="domain-select">Domain Filter</label>
+                            <select id="domain-select">
+                                <option value="">All Domains</option>
+                                <option value="general">General</option>
+                                <option value="cloud_devops">Cloud &amp; DevOps</option>
+                                <option value="healthcare">Healthcare &amp; Clinical</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="topk-select">Top-K Sources</label>
+                            <select id="topk-select">
+                                <option value="1">Top 1</option>
+                                <option value="3" selected>Top 3</option>
+                                <option value="5">Top 5</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <div style="display:flex; justify-content:space-between;">
+                                <label for="threshold-slider">Relevance Threshold</label>
+                                <span style="font-size:0.8rem; color:var(--accent-cyan); font-weight:700;" id="thresh-val">0.35</span>
+                            </div>
+                            <input type="range" id="threshold-slider" min="0" max="1" step="0.05" value="0.35" style="width:100%; margin-top:0.55rem;" oninput="document.getElementById('thresh-val').innerText = Number(this.value).toFixed(2)">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="ask-btn" style="width: 100%; padding: 0.85rem;" onclick="askKnowledgeBase()">
+                        Ask Knowledge Assistant
+                    </button>
+                </div>
+
+                <div id="qa-results-container">
+                    <p style="text-align: center; color: var(--text-muted); padding: 2.5rem 0; font-size: 0.9rem;">
+                        Submit a question above to retrieve supporting passages and view an evidence-grounded answer.
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB 4: RETRIEVAL EVIDENCE -->
+            <div id="explorer-tab" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🔍 Retrieval Evidence</span>
+                        <span style="color:var(--text-muted); font-size:0.8rem;">Passages retrieved for the latest question</span>
+                    </div>
+                    <div id="explorer-content">
+                        <p style="text-align:center; color:var(--text-muted); padding:2.5rem 0;">
+                            Ask a question in the "Ask Documents" tab to inspect the retrieved source chunks, chunk IDs, and relevance scores here.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast">Copied to clipboard</div>
+
+    <script>
+        let queryCounter = 0;
+        let currentSelectedFile = null;
+
+        function switchNav(tabId, element) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+
+            const panel = document.getElementById(tabId);
+            if (panel) panel.classList.add('active');
+
+            const targetNav = element || document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+            if (targetNav) targetNav.classList.add('active');
+
+            const titles = {
+                'overview-tab': { h: 'RAG Knowledge Assistant', s: 'Upload documents and ask evidence-grounded questions.' },
+                'knowledge-tab': { h: 'Knowledge Base', s: 'Upload PDF, DOCX, TXT, or CSV documents and monitor indexing status.' },
+                'ask-tab': { h: 'Ask Documents', s: 'Query your indexed documents with grounded source citations.' },
+                'explorer-tab': { h: 'Retrieval Evidence', s: 'Inspect retrieved passages, chunk IDs, and relevance scores.' }
+            };
+            if (titles[tabId]) {
+                document.getElementById('page-heading').innerText = titles[tabId].h;
+                document.getElementById('page-subheading').innerText = titles[tabId].s;
+            }
+
+            if (tabId === 'overview-tab' || tabId === 'knowledge-tab') {
+                loadDocumentList();
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg || 'Copied to clipboard';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2200);
+        }
+
+        function copyPassageText(text, btnElement) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Passage copied to clipboard');
+                if (btnElement) {
+                    const orig = btnElement.innerHTML;
+                    btnElement.innerHTML = '✓ Copied';
+                    setTimeout(() => { btnElement.innerHTML = orig; }, 1600);
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        async function loadDocumentList() {
+            try {
+                const response = await fetch('/api/documents/list');
+                if (!response.ok) return;
+                const docs = await response.json();
+
+                document.getElementById('kpi-doc-count').innerText = docs.length;
+                const totalChunks = docs.reduce((acc, d) => acc + (d.chunk_count || 0), 0);
+                document.getElementById('kpi-chunk-count').innerText = totalChunks;
+
+                const recentContainer = document.getElementById('overview-recent-docs');
+                if (docs.length === 0) {
+                    recentContainer.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem; padding:1.5rem 0; text-align:center;">No documents uploaded yet. Click "+ Upload document" to begin.</p>';
+                } else {
+                    let recentHtml = '<div style="display:flex; flex-direction:column; gap:0.75rem;">';
+                    docs.slice(0, 5).forEach(d => {
+                        recentHtml += `
+                            <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+                                <div style="display:flex; align-items:center; gap:0.75rem;">
+                                    <div style="width:34px; height:34px; border-radius:8px; background:rgba(99,102,241,0.15); color:#a5b4fc; display:flex; align-items:center; justify-content:center;">📄</div>
+                                    <div>
+                                        <div style="font-weight:600; font-size:0.88rem; color:#ffffff;">${escapeHtml(d.filename)}</div>
+                                        <small style="color:var(--text-muted); font-size:0.75rem;">${d.chunk_count} chunks &bull; ${escapeHtml(d.domain)} &bull; <span class="code-id">${escapeHtml(d.id)}</span></small>
+                                    </div>
+                                </div>
+                                <span class="badge-doc-status">✓ ${escapeHtml(d.status)}</span>
+                            </div>
+                        `;
+                    });
+                    recentHtml += '</div>';
+                    recentContainer.innerHTML = recentHtml;
+                }
+
+                const tableBody = document.getElementById('doc-table-body');
+                if (docs.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:2rem;">No documents in knowledge base.</td></tr>';
+                } else {
+                    tableBody.innerHTML = docs.map(d => `
+                        <tr>
+                            <td>
+                                <div style="font-weight:600; color:#ffffff;">${escapeHtml(d.filename)}</div>
+                                <small class="code-id">${escapeHtml(d.id)}</small>
+                            </td>
+                            <td><span style="background:var(--bg-surface); padding:0.2rem 0.5rem; border-radius:4px; font-size:0.75rem;">${escapeHtml(d.domain)}</span></td>
+                            <td><strong>${d.chunk_count}</strong></td>
+                            <td><span class="badge-doc-status">✓ ${escapeHtml(d.status)}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Error loading document list:', err);
+            }
+        }
+
+        function handleFileSelected(file) {
+            if (file) {
+                currentSelectedFile = file;
+                document.getElementById('selected-filename').innerText = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            }
+        }
+
+        const dropArea = document.getElementById('drop-area');
+        if (dropArea) {
+            ['dragenter', 'dragover'].forEach(name => {
+                dropArea.addEventListener(name, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropArea.classList.add('dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(name => {
+                dropArea.addEventListener(name, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropArea.classList.remove('dragover');
+                });
+            });
+            dropArea.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                if (dt && dt.files && dt.files.length > 0) {
+                    handleFileSelected(dt.files[0]);
+                }
+            });
+        }
+
+        async function uploadDocument() {
+            if (!currentSelectedFile) {
+                alert('Please select a file to upload.');
+                return;
+            }
+            const domain = document.getElementById('upload-domain').value;
+            const chunkSize = parseInt(document.getElementById('chunk-size-input').value, 10) || 400;
+            const feedback = document.getElementById('upload-feedback');
+
+            feedback.innerHTML = '<div class="alert alert-info">Uploading, extracting text, chunking, embedding, and indexing...</div>';
+
+            const formData = new FormData();
+            formData.append('file', currentSelectedFile);
+
+            try {
+                const response = await fetch(`/api/documents/upload?domain=${encodeURIComponent(domain)}&chunk_size=${encodeURIComponent(chunkSize)}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.detail || `Upload failed (HTTP ${response.status})`);
+                }
+                const data = await response.json();
+                const statusResponse = await fetch(`/api/documents/status/${encodeURIComponent(data.document_id)}`);
+                const statusData = statusResponse.ok ? await statusResponse.json() : null;
+                const docStatus = statusData ? statusData.status : 'processed';
+
+                feedback.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>${data.is_duplicate ? 'Already Indexed:' : 'Ingestion Complete:'}</strong>
+                        ${escapeHtml(data.filename)} (<span class="code-id">${escapeHtml(data.document_id)}</span>) &bull;
+                        ${data.chunk_count} chunk(s) &bull; Status: <strong>${escapeHtml(docStatus)}</strong>
+                    </div>
+                `;
+                currentSelectedFile = null;
+                document.getElementById('file-input').value = '';
+                document.getElementById('selected-filename').innerText = '';
+                loadDocumentList();
+            } catch (err) {
+                feedback.innerHTML = `<div class="alert alert-warn">Upload error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderEvidenceContent(text, filename) {
+            const trimmed = (text || '').trim();
+            const lines = trimmed.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            const lowerName = (filename || '').toLowerCase();
+
+            // Key-value serialized CSV rows
+            const kvRows = [];
+            for (const line of lines) {
+                let clean = line;
+                if (clean.includes(' - ')) {
+                    clean = clean.split(' - ').slice(1).join(' - ');
+                }
+                const pairs = clean.split(';').map(p => p.trim()).filter(p => p.length > 0);
+                const rowObj = {};
+                for (const p of pairs) {
+                    const colonIdx = p.indexOf(':');
+                    if (colonIdx > 0) {
+                        const k = p.substring(0, colonIdx).trim().replace(/_/g, ' ').toUpperCase();
+                        const v = p.substring(colonIdx + 1).trim();
+                        rowObj[k] = v;
+                    }
+                }
+                if (Object.keys(rowObj).length >= 2) {
+                    kvRows.push(rowObj);
+                }
+            }
+
+            if (kvRows.length > 0) {
+                const headers = Object.keys(kvRows[0]);
+                return `
+                    <div class="evidence-title-row">
+                        <div>
+                            <h4>Structured Data Passage</h4>
+                            <p>${kvRows.length} record(s) in this passage</p>
+                        </div>
+                        <span class="format-badge">CSV</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="styled-table">
+                            <thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+                            <tbody>
+                                ${kvRows.map(row => `
+                                    <tr>
+                                        ${headers.map(h => {
+                                            const cell = row[h] || '';
+                                            const lower = cell.toLowerCase();
+                                            if (lower === 'medium' || lower === 'open' || lower === 'p2' || lower === 'warning') {
+                                                return `<td><span class="pill-tag pill-amber">${escapeHtml(cell)}</span></td>`;
+                                            }
+                                            if (lower === 'p1' || lower === 'critical' || lower === 'closed' || lower === 'resolved') {
+                                                return `<td><span class="pill-tag pill-blue">${escapeHtml(cell)}</span></td>`;
+                                            }
+                                            return `<td>${escapeHtml(cell)}</td>`;
+                                        }).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            const formatLabel = lowerName.endsWith('.pdf') ? 'PDF' : (lowerName.endsWith('.docx') ? 'DOCX' : (lowerName.endsWith('.csv') ? 'CSV' : 'TXT'));
+            return `
+                <div class="evidence-title-row">
+                    <div>
+                        <h4>Supporting Passage</h4>
+                        <p>Retrieved text chunk from knowledge base</p>
+                    </div>
+                    <span class="format-badge">${formatLabel}</span>
+                </div>
+                <div class="evidence-text-content">${escapeHtml(trimmed)}</div>
+            `;
+        }
+
+        async function askKnowledgeBase() {
+            const query = document.getElementById('query-input').value.trim();
+            const domain = document.getElementById('domain-select').value;
+            const top_k = parseInt(document.getElementById('topk-select').value, 10);
+            const threshold = parseFloat(document.getElementById('threshold-slider').value);
+            const container = document.getElementById('qa-results-container');
+
+            if (!query) {
+                container.innerHTML = `
+                    <div class="alert alert-warn">
+                        Please enter a question before submitting.
+                    </div>
+                `;
+                return;
+            }
+
+            queryCounter++;
+            document.getElementById('kpi-query-count').innerText = queryCounter;
+
+            container.innerHTML = `
+                <div style="text-align:center; padding:2.5rem 1rem; color:var(--text-secondary);">
+                    <p style="font-weight:600; color:var(--primary-light); font-size:1rem; margin-bottom:0.3rem;">
+                        Retrieving evidence and generating grounded answer...
+                    </p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/query/resolve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: query,
+                        domain: domain || null,
+                        top_k: top_k,
+                        similarity_threshold: threshold
+                    })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.detail || `Server returned HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                renderAskResults(data, threshold);
+                renderExplorerContent(data);
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="alert alert-warn">
+                        <strong>Request Error:</strong> ${escapeHtml(err.message)}
+                    </div>
+                `;
+            }
+        }
+
+        function renderAskResults(data, threshold) {
+            const container = document.getElementById('qa-results-container');
+            const classification = data.query_classification || {};
+            const queryTypeLabel = (classification.query_type || 'unknown').toUpperCase();
+
+            let html = `
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:0.9rem 1.25rem; margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                    <div>
+                        <small style="color:var(--text-muted); font-size:0.72rem; text-transform:uppercase; font-weight:700; letter-spacing:0.04em;">User Question</small>
+                        <div style="font-size:0.96rem; font-weight:600; color:#ffffff; margin-top:2px;">${escapeHtml(data.original_query)}</div>
+                    </div>
+                    <span class="confidence-tag">Query Type: ${escapeHtml(queryTypeLabel)}</span>
+                </div>
+            `;
+
+            if (data.error) {
+                html += `
+                    <div class="alert alert-warn">
+                        <strong>Unable to process request:</strong> ${escapeHtml(data.error.message)}
+                    </div>
+                `;
+                container.innerHTML = html;
+                return;
+            }
+
+            if (data.clarification_required) {
+                const clarificationText = data.clarification_message || classification.reason || 'Your query is ambiguous. Please provide more specific details.';
+                html += `
+                    <div class="alert alert-warn" style="padding: 1.35rem;">
+                        <div style="font-size: 1rem; font-weight: 700; color: var(--warning); margin-bottom: 0.45rem;">
+                            Clarification Needed
+                        </div>
+                        <p style="font-size: 0.92rem; line-height: 1.6; color: #fef08a;">
+                            ${escapeHtml(clarificationText)}
+                        </p>
+                    </div>
+                `;
+                container.innerHTML = html;
+                return;
+            }
+
+            if (!data.has_sufficient_evidence || data.generation_status === 'unavailable') {
+                const msg = data.unavailable_message || data.generated_answer || 'The uploaded documents do not contain enough evidence to answer this question.';
+                const conf = data.confidence || {};
+                const confLevel = (conf.level || 'low').toUpperCase();
+                const confScorePct = conf.score !== undefined && conf.score !== null ? (Number(conf.score) * 100).toFixed(1) + '%' : 'N/A';
+
+                html += `
+                    <div class="alert alert-warn" style="padding: 1.35rem; border-left: 4px solid var(--warning);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+                            <span style="font-size: 1rem; font-weight: 700; color: var(--warning);">Insufficient Supporting Evidence</span>
+                            <span class="confidence-tag">Confidence: ${escapeHtml(confLevel)} (${escapeHtml(confScorePct)})</span>
+                        </div>
+                        <p style="font-size: 0.92rem; line-height: 1.6; color: #fef08a; margin-bottom: 0.6rem;">
+                            ${escapeHtml(msg)}
+                        </p>
+                        <small style="color:var(--text-muted); font-size:0.78rem;">
+                            Minimum relevance threshold: ${Number(threshold).toFixed(2)}. Confidence is an application-level evidence/retrieval measure, not a statistically calibrated probability.
+                        </small>
+                    </div>
+                `;
+                container.innerHTML = html;
+                return;
+            }
+
+            const conf = data.confidence || {};
+            const confLevel = (conf.level || 'low').toUpperCase();
+            const confScorePct = conf.score !== undefined && conf.score !== null ? (Number(conf.score) * 100).toFixed(1) + '%' : 'N/A';
+
+            html += `
+                <div class="answer-hero-card">
+                    <div class="answer-hero-header">
+                        <h3>Generated Answer</h3>
+                        <span class="confidence-tag">Confidence: ${escapeHtml(confLevel)} (${escapeHtml(confScorePct)})</span>
+                    </div>
+                    <div class="answer-hero-text">${escapeHtml(data.generated_answer || '')}</div>
+                    ${data.missing_information_note ? `
+                        <div class="alert alert-warn" style="margin-bottom:0.85rem;">
+                            <strong>Partial Evidence Notice:</strong> ${escapeHtml(data.missing_information_note)}
+                        </div>
+                    ` : ''}
+                    <div class="confidence-disclaimer">
+                        ${conf.explanation ? escapeHtml(conf.explanation) : 'Application-level confidence indicator based on retrieval quality and evidence coverage, not a statistically calibrated probability.'}
+                    </div>
+                </div>
+            `;
+
+            const chunks = data.retrieved_chunks && data.retrieved_chunks.length > 0
+                ? data.retrieved_chunks
+                : (data.retrieved_sources || []);
+
+            const citationsByChunkId = {};
+            (data.citations || []).forEach(c => { citationsByChunkId[c.chunk_id] = c; });
+
+            html += `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin: 1.5rem 0 0.85rem 0;">
+                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
+                        Supporting Evidence (${chunks.length} chunk${chunks.length === 1 ? '' : 's'})
+                    </div>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Threshold: ${Number(threshold).toFixed(2)}</span>
+                </div>
+            `;
+
+            chunks.forEach((src, idx) => {
+                const citation = citationsByChunkId[src.chunk_id] || {};
+                const scoreVal = src.similarity_score !== undefined && src.similarity_score !== null
+                    ? Number(src.similarity_score).toFixed(4)
+                    : (citation.relevance_score !== undefined ? Number(citation.relevance_score).toFixed(4) : 'N/A');
+                const chunkIdx = src.chunk_index !== undefined && src.chunk_index !== null ? src.chunk_index : citation.chunk_index;
+                const pageNum = src.page_number !== undefined && src.page_number !== null ? src.page_number : citation.page_number;
+                const sectionName = src.section || citation.section;
+                const rawText = src.text || '';
+
+                const metaExtras = [];
+                if (chunkIdx !== undefined && chunkIdx !== null) metaExtras.push(`Chunk Index: ${chunkIdx}`);
+                if (pageNum !== undefined && pageNum !== null) metaExtras.push(`Page: ${pageNum}`);
+                if (sectionName) metaExtras.push(`Section: ${sectionName}`);
+
+                html += `
+                    <div class="evidence-card">
+                        <div class="evidence-card-header">
+                            <div class="doc-identity">
+                                <div class="doc-icon-box">📄</div>
+                                <div class="doc-names">
+                                    <h3>${escapeHtml(src.document_name || 'Unknown source')}</h3>
+                                    <p>Chunk ID: <span class="code-id">${escapeHtml(src.chunk_id || 'N/A')}</span>${metaExtras.length ? ' &bull; ' + escapeHtml(metaExtras.join(' • ')) : ''}</p>
+                                </div>
+                            </div>
+                            <span class="result-rank-badge">Result ${src.rank || (idx + 1)}</span>
+                        </div>
+
+                        <div class="evidence-body">
+                            ${renderEvidenceContent(rawText, src.document_name || '')}
+                        </div>
+
+                        <div class="evidence-card-footer">
+                            <div class="metrics-meta">
+                                <div class="metric-item">
+                                    <span>Chunk ID:</span>
+                                    <span class="code-id">${escapeHtml(src.chunk_id || 'N/A')}</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span>Relevance Score:</span>
+                                    <strong>${escapeHtml(scoreVal)}</strong>
+                                </div>
+                                <div class="metric-item">
+                                    <span>Document ID:</span>
+                                    <span class="code-id">${escapeHtml(src.document_id || 'N/A')}</span>
+                                </div>
+                            </div>
+                            <button class="btn-copy-passage" onclick="copyPassageText(${JSON.stringify(rawText)}, this)">
+                                Copy passage
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div style="margin-top: 0.5rem;">
+                    <a class="explore-link" onclick="switchNav('explorer-tab')">View in Retrieval Evidence tab &rarr;</a>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function renderExplorerContent(data) {
+            const container = document.getElementById('explorer-content');
+            const sources = (data && data.retrieved_chunks && data.retrieved_chunks.length > 0)
+                ? data.retrieved_chunks
+                : (data && data.retrieved_sources ? data.retrieved_sources : []);
+
+            if (!data || sources.length === 0) {
+                const reason = (data && (data.clarification_message || data.unavailable_message)) || 'No retrieved passages available for the latest query.';
+                container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:2rem 0;">${escapeHtml(reason)}</p>`;
+                return;
+            }
+
+            const qType = data.query_classification ? data.query_classification.query_type : '';
+            let html = `
+                <div style="margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); display: flex; justify-content: space-between; flex-wrap:wrap; gap:0.5rem; background:var(--bg-surface); padding:0.85rem 1rem; border-radius:var(--radius-md);">
+                    <span>Question: <strong>${escapeHtml(data.original_query)}</strong></span>
+                    <span>Type: <strong style="color:var(--primary-light);">${escapeHtml((qType || '').toUpperCase())}</strong></span>
+                    <span>Retrieved Chunks: <strong>${sources.length}</strong></span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+            `;
+
+            sources.forEach((src, idx) => {
+                const scoreVal = src.similarity_score !== undefined && src.similarity_score !== null
+                    ? Number(src.similarity_score).toFixed(4)
+                    : 'N/A';
+                html += `
+                    <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+                            <span style="font-weight:700; color:#ffffff; font-size:0.9rem;">
+                                #${src.rank || (idx + 1)} &bull; ${escapeHtml(src.document_name)} &bull;
+                                <span class="code-id">${escapeHtml(src.chunk_id || 'N/A')}</span>
+                            </span>
+                            <span style="background:rgba(56,189,248,0.15); color:var(--accent-cyan); padding:0.2rem 0.6rem; border-radius:999px; font-size:0.75rem; font-weight:700;">
+                                Relevance: ${escapeHtml(scoreVal)}
+                            </span>
+                        </div>
+                        <div style="font-size:0.85rem; line-height:1.6; color:#cbd5e1; background:var(--bg-input); padding:0.75rem; border-radius:4px; white-space:pre-wrap;">${escapeHtml(src.text || '')}</div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDocumentList();
+        });
+    </script>
+</body>
+</html>
