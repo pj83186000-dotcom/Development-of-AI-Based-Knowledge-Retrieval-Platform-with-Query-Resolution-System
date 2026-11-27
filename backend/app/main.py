@@ -9,7 +9,6 @@ from fastapi.responses import FileResponse, JSONResponse
 from backend.app.api.orchestrator import router as orchestrator_router
 from backend.app.api.query_understanding import router as query_understanding_router
 from backend.app.api.response_generation import router as response_generation_router
-from backend.app.api.retrieve import router as retrieve_router
 from backend.app.api.retrieval_agent import router as retrieval_agent_router
 from backend.app.api.upload import router as upload_router
 from backend.app.database.connection import init_db
@@ -22,9 +21,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="RAG Knowledge Assistant API",
-    description="Document ingestion, semantic retrieval, and evidence-grounded multi-agent question answering API.",
+    title="RAG Knowledge Assistant",
+    description="Document upload and evidence-grounded question answering API.",
     version="2.0.0",
+    docs_url=None,
+    redoc_url=None,
     lifespan=lifespan,
 )
 
@@ -37,7 +38,6 @@ app.add_middleware(
 )
 
 app.include_router(upload_router)
-app.include_router(retrieve_router)
 app.include_router(query_understanding_router)
 app.include_router(retrieval_agent_router)
 app.include_router(response_generation_router)
@@ -45,7 +45,7 @@ app.include_router(orchestrator_router)
 
 
 def root():
-    """Service metadata dictionary, also called directly by test suites."""
+    """Service metadata dictionary."""
     return {
         "status": "online",
         "service": "RAG Knowledge Assistant",
@@ -54,20 +54,17 @@ def root():
             "upload": "POST /api/documents/upload",
             "status": "GET /api/documents/status/{document_id}",
             "list": "GET /api/documents/list",
-            "retrieve": "POST /api/query/retrieve",
-            "evaluate": "POST /api/query/evaluate",
             "understand": "POST /api/query/understand",
             "agent_retrieve": "POST /api/agents/retrieve",
             "agent_generate": "POST /api/agents/generate",
             "resolve": "POST /api/query/resolve",
-            "docs": "GET /docs",
         },
     }
 
 
-@app.get("/", summary="RAG Knowledge Assistant Dashboard")
+@app.get("/", summary="RAG Knowledge Assistant")
 def get_root_or_dashboard(request: Request):
-    """Serve the RAG Knowledge Assistant Dashboard to browsers, or JSON status to API clients."""
+    """Serve the RAG Knowledge Assistant web app to browsers, or JSON status to API clients."""
     accept = request.headers.get("accept", "")
     if "application/json" in accept and "text/html" not in accept:
         return JSONResponse(root())
@@ -80,6 +77,6 @@ def get_root_or_dashboard(request: Request):
     return JSONResponse(root())
 
 
-@app.get("/api/health", summary="Root Health and Service Information")
+@app.get("/api/health", summary="Health Check")
 def health():
     return root()

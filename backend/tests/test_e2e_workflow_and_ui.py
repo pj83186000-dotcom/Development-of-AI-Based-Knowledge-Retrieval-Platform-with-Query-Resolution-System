@@ -103,9 +103,9 @@ def test_end_to_end_http_upload_status_and_resolve(tmp_path, monkeypatch):
         assert amb_json["clarification_message"]
         assert amb_json["retrieved_sources"] == []
 
-        # 8. Swagger /docs remains available on backend
-        docs_res = client.get("/docs")
-        assert docs_res.status_code == 200
+        # 8. Swagger /docs and legacy semantic search route /api/query/retrieve are disabled
+        assert client.get("/docs").status_code == 404
+        assert client.post("/api/query/retrieve", json={"query": "backups"}).status_code == 404
 
 
 def test_partial_evidence_compound_question_identifies_missing_part():
@@ -137,15 +137,19 @@ def test_partial_evidence_compound_question_identifies_missing_part():
 
 
 def test_dashboard_html_meets_ui_requirements():
-    """Verify dashboard serves cleanly and excludes Swagger links and prototype wording."""
+    """Verify simple UI serves cleanly and excludes Swagger, Semantic Search, and Prototype wording."""
     with TestClient(app) as client:
         res = client.get("/", headers={"accept": "text/html"})
     assert res.status_code == 200
     html = res.text
     assert "RAG Knowledge Assistant" in html
-    assert "Milestone 1 Prototype" not in html
-    assert "Milestone 3" not in html
+    assert "Milestone 1" not in html
+    assert "Prototype" not in html
+    assert "Semantic Search" not in html
     assert "/docs" not in html
     assert "Swagger" not in html
+    assert "query-input" in html
+    assert "file-input" in html
     assert "chunk_id" in html
+    assert "similarity_score" in html
     assert "query_classification" in html
