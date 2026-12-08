@@ -6,6 +6,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
+from backend.app.api.clarification import router as clarification_router
+from backend.app.api.conversation_memory import router as memory_router
 from backend.app.api.orchestrator import router as orchestrator_router
 from backend.app.api.query_understanding import router as query_understanding_router
 from backend.app.api.response_generation import router as response_generation_router
@@ -22,8 +24,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="RAG Knowledge Assistant",
-    description="Document upload and evidence-grounded question answering API.",
-    version="2.0.0",
+    description="Document upload, multi-turn clarification & memory, and evidence-grounded question answering API.",
+    version="3.0.0",
     docs_url=None,
     redoc_url=None,
     lifespan=lifespan,
@@ -41,6 +43,8 @@ app.include_router(upload_router)
 app.include_router(query_understanding_router)
 app.include_router(retrieval_agent_router)
 app.include_router(response_generation_router)
+app.include_router(clarification_router)
+app.include_router(memory_router)
 app.include_router(orchestrator_router)
 
 
@@ -55,8 +59,11 @@ def root():
             "status": "GET /api/documents/status/{document_id}",
             "list": "GET /api/documents/list",
             "understand": "POST /api/query/understand",
+            "clarify": "POST /api/agents/clarify",
             "agent_retrieve": "POST /api/agents/retrieve",
             "agent_generate": "POST /api/agents/generate",
+            "memory_get": "GET /api/memory/session/{session_id}",
+            "memory_clear": "DELETE /api/memory/session/{session_id}",
             "resolve": "POST /api/query/resolve",
         },
     }

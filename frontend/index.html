@@ -18,6 +18,7 @@
             --cyan: #38bdf8;
             --success: #10b981;
             --warning: #f59e0b;
+            --danger: #ef4444;
             --text-main: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
@@ -39,7 +40,7 @@
         }
 
         .container {
-            max-width: 1220px;
+            max-width: 1260px;
             margin: 0 auto;
             padding: 1.5rem;
         }
@@ -50,7 +51,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 1rem;
-            padding-bottom: 1.25rem;
+            padding-bottom: 1.15rem;
             margin-bottom: 1.5rem;
             border-bottom: 1px solid var(--border-soft);
         }
@@ -62,9 +63,16 @@
         }
 
         .header p {
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             color: var(--text-secondary);
             margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
         }
 
         .status-pill {
@@ -72,19 +80,19 @@
             color: #34d399;
             border: 1px solid rgba(16, 185, 129, 0.3);
             border-radius: 999px;
-            padding: 0.35rem 0.9rem;
-            font-size: 0.8rem;
+            padding: 0.32rem 0.85rem;
+            font-size: 0.78rem;
             font-weight: 600;
         }
 
         .layout {
             display: grid;
-            grid-template-columns: 360px 1fr;
+            grid-template-columns: 350px 1fr;
             gap: 1.5rem;
             align-items: start;
         }
 
-        @media (max-width: 920px) {
+        @media (max-width: 940px) {
             .layout {
                 grid-template-columns: 1fr;
             }
@@ -99,13 +107,15 @@
         }
 
         .card-title {
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 700;
             color: #ffffff;
-            margin-bottom: 0.9rem;
+            margin-bottom: 0.85rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
         }
 
         .badge {
@@ -124,9 +134,21 @@
             border: 1px solid rgba(16, 185, 129, 0.3);
         }
 
+        .badge-amber {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .badge-cyan {
+            background: rgba(56, 189, 248, 0.14);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
         label {
             display: block;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -134,14 +156,14 @@
             margin-bottom: 0.35rem;
         }
 
-        textarea, input[type="number"], select {
+        textarea, input[type="text"], input[type="number"], select {
             width: 100%;
             background: var(--bg-input);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 0.7rem 0.85rem;
+            padding: 0.68rem 0.85rem;
             color: var(--text-main);
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             outline: none;
         }
 
@@ -150,7 +172,7 @@
         }
 
         .form-group {
-            margin-bottom: 0.95rem;
+            margin-bottom: 0.9rem;
         }
 
         .row-2 {
@@ -175,7 +197,7 @@
             border: 2px dashed rgba(99, 102, 241, 0.45);
             border-radius: var(--radius);
             background: rgba(99, 102, 241, 0.05);
-            padding: 1.4rem 1rem;
+            padding: 1.25rem 1rem;
             text-align: center;
             cursor: pointer;
         }
@@ -186,7 +208,7 @@
         }
 
         .dropzone p {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: var(--text-secondary);
             margin-top: 0.25rem;
         }
@@ -195,7 +217,7 @@
             width: 100%;
             border: none;
             border-radius: 8px;
-            padding: 0.72rem 1rem;
+            padding: 0.7rem 1rem;
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
@@ -203,37 +225,74 @@
             color: #ffffff;
         }
 
-        .btn:hover {
+        .btn:hover:not(:disabled) {
             background: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .btn-sm {
             width: auto;
-            padding: 0.35rem 0.75rem;
+            padding: 0.36rem 0.75rem;
             font-size: 0.78rem;
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-secondary);
             border: 1px solid var(--border);
         }
 
-        .btn-sm:hover {
+        .btn-sm:hover:not(:disabled) {
             color: #ffffff;
             background: rgba(255, 255, 255, 0.12);
         }
 
-        .doc-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-            max-height: 360px;
-            overflow-y: auto;
+        .btn-voice-active {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.45);
         }
 
-        .doc-item {
+        .voice-bar {
             background: var(--bg-subtle);
             border: 1px solid var(--border-soft);
             border-radius: 8px;
-            padding: 0.7rem 0.85rem;
+            padding: 0.75rem 0.9rem;
+            margin-bottom: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .voice-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .voice-status {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .doc-list, .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .doc-item, .history-item {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 0.65rem 0.8rem;
+        }
+
+        .doc-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -241,14 +300,14 @@
         }
 
         .doc-item-name {
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             font-weight: 600;
             color: #ffffff;
             word-break: break-word;
         }
 
         .doc-item-meta {
-            font-size: 0.74rem;
+            font-size: 0.73rem;
             color: var(--text-muted);
             margin-top: 2px;
         }
@@ -258,7 +317,7 @@
             background: rgba(255, 255, 255, 0.07);
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: #e2e8f0;
         }
 
@@ -266,7 +325,7 @@
             border-radius: 8px;
             padding: 0.85rem 1rem;
             font-size: 0.86rem;
-            margin-top: 0.85rem;
+            margin-top: 0.8rem;
         }
 
         .alert-info { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); color: #bae6fd; }
@@ -279,7 +338,7 @@
             border-left: 4px solid var(--primary);
             border-radius: 10px;
             padding: 1.15rem;
-            margin-bottom: 1.15rem;
+            margin-bottom: 1rem;
         }
 
         .answer-header {
@@ -298,20 +357,89 @@
             white-space: pre-line;
         }
 
-        .confidence-note {
+        .tts-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
             margin-top: 0.85rem;
-            padding-top: 0.65rem;
+            padding-top: 0.75rem;
             border-top: 1px solid var(--border-soft);
+        }
+
+        .confidence-note {
+            margin-top: 0.7rem;
             font-size: 0.76rem;
             color: var(--text-muted);
         }
 
-        .evidence-card {
+        /* M3.4 Expandable Response Transparency Panel */
+        .transparency-panel {
             background: var(--bg-subtle);
             border: 1px solid var(--border);
             border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .transparency-panel summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 0.85rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .transparency-panel summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .transparency-body {
             padding: 1rem;
-            margin-bottom: 0.85rem;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .citation-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .citation-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(99, 102, 241, 0.14);
+            color: #c7d2fe;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: 6px;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.76rem;
+            text-decoration: none;
+        }
+
+        .citation-link:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .evidence-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.95rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .evidence-card:target {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
         }
 
         .evidence-top {
@@ -320,19 +448,19 @@
             align-items: flex-start;
             flex-wrap: wrap;
             gap: 0.5rem;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.65rem;
         }
 
         .evidence-passage {
             background: var(--bg-input);
             border: 1px solid var(--border-soft);
             border-radius: 8px;
-            padding: 0.85rem;
-            font-size: 0.88rem;
+            padding: 0.8rem;
+            font-size: 0.87rem;
             line-height: 1.55;
             color: #cbd5e1;
             white-space: pre-line;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.7rem;
         }
 
         .evidence-meta {
@@ -340,16 +468,45 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.65rem;
-            font-size: 0.78rem;
+            gap: 0.6rem;
+            font-size: 0.77rem;
             color: var(--text-secondary);
         }
 
         .meta-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.9rem;
+            gap: 0.85rem;
             align-items: center;
+        }
+
+        .clarification-box {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .option-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin: 0.7rem 0;
+        }
+
+        .option-chip {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .option-chip:hover {
+            border-color: var(--primary-light);
+            background: rgba(99, 102, 241, 0.2);
         }
 
         .styled-table {
@@ -379,13 +536,17 @@
         <header class="header">
             <div>
                 <h1>RAG Knowledge Assistant</h1>
-                <p>Upload documents and ask questions grounded in your uploaded knowledge base.</p>
+                <p>Upload documents, speak or type questions, clarify ambiguity, and inspect transparent evidence.</p>
             </div>
-            <div class="status-pill" id="kb-summary-pill">0 documents &bull; 0 chunks</div>
+            <div class="header-right">
+                <div class="status-pill" id="kb-summary-pill">0 documents &bull; 0 chunks</div>
+                <span class="badge" id="session-pill">Session: initializing</span>
+                <button class="btn btn-sm" id="clear-session-btn" onclick="resetSession()">New Session</button>
+            </div>
         </header>
 
         <div class="layout">
-            <!-- Left Column: Upload & Indexed Documents -->
+            <!-- Left Column: Document Upload, Uploaded Docs & Conversation Memory -->
             <div>
                 <div class="card">
                     <div class="card-title">
@@ -428,19 +589,50 @@
                         <p style="font-size:0.84rem; color:var(--text-muted);">Loading documents...</p>
                     </div>
                 </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Conversation Memory</span>
+                        <span class="badge badge-cyan" id="memory-turn-count">0 turns</span>
+                    </div>
+                    <div class="history-list" id="conversation-history">
+                        <p style="font-size:0.82rem; color:var(--text-muted);">No conversation turns yet. Follow-up questions in this session keep relevant context automatically.</p>
+                    </div>
+                </div>
             </div>
 
-            <!-- Right Column: Ask Questions & View Grounded Answer + Chunk Evidence -->
+            <!-- Right Column: Question + Voice Input + Grounded Answer + Transparency Panel -->
             <div>
                 <div class="card">
                     <div class="card-title">
                         <span>Ask a Question</span>
-                        <span class="badge">Evidence-Grounded</span>
+                        <span class="badge">Multi-Turn &bull; Voice &bull; Grounded</span>
                     </div>
 
                     <div class="form-group">
-                        <label for="query-input">Your Question</label>
-                        <textarea id="query-input" rows="4" placeholder="Type a question related to your uploaded documents..."></textarea>
+                        <label for="query-input">Your Question (Type or Dictate via Voice)</label>
+                        <textarea id="query-input" rows="4" placeholder="Type or speak a question about your uploaded documents (or a follow-up like 'How do I recover it?')..."></textarea>
+                    </div>
+
+                    <!-- M3.3 Voice Input & Speech Settings Bar -->
+                    <div class="voice-bar" id="voice-panel">
+                        <div class="voice-controls">
+                            <button type="button" class="btn btn-sm" id="voice-start-btn" onclick="startVoiceInput()">Start Voice</button>
+                            <button type="button" class="btn btn-sm" id="voice-stop-btn" onclick="stopVoiceInput()" disabled>Stop Voice</button>
+                            <button type="button" class="btn btn-sm" id="voice-restart-btn" onclick="restartVoiceInput()">Restart Voice</button>
+                            <select id="voice-lang-select" aria-label="Speech language" style="width:auto; padding:0.32rem 0.6rem; font-size:0.78rem;">
+                                <option value="en-US" selected>English (US)</option>
+                                <option value="en-GB">English (UK)</option>
+                                <option value="en-IN">English (India)</option>
+                            </select>
+                            <select id="tts-voice-select" aria-label="TTS voice" style="width:auto; max-width:190px; padding:0.32rem 0.6rem; font-size:0.78rem;">
+                                <option value="">Default Voice</option>
+                            </select>
+                            <label style="display:inline-flex; align-items:center; gap:0.35rem; margin:0; font-size:0.74rem; text-transform:none; cursor:pointer;">
+                                <input type="checkbox" id="auto-speak-toggle" style="width:auto;"> Auto-read answers
+                            </label>
+                        </div>
+                        <div class="voice-status" id="voice-status">Voice ready. Click "Start Voice" to dictate your question before sending.</div>
                     </div>
 
                     <div class="row-3" style="margin-bottom:0.95rem;">
@@ -475,7 +667,7 @@
 
                 <div id="qa-results-container">
                     <div class="card" style="text-align:center; color:var(--text-muted); font-size:0.88rem; padding:2rem;">
-                        Upload a document on the left and ask a question above to see the grounded answer, source document, chunk ID, relevance score, and confidence score.
+                        Upload a document on the left and ask a question above to view the grounded answer, confidence indicator, voice playback, and expandable Response Transparency Panel.
                     </div>
                 </div>
             </div>
@@ -484,12 +676,24 @@
 
     <script>
         let currentSelectedFile = null;
+        let currentSessionId = localStorage.getItem('rag_session_id') || ('sess_' + Math.random().toString(36).substring(2, 10));
+        localStorage.setItem('rag_session_id', currentSessionId);
+
+        let pendingClarificationQuery = null;
+        let lastSpokenAnswerText = '';
+        let speechRecognition = null;
+        let isRecognizing = false;
+        let availableVoices = [];
 
         function escapeHtml(text) {
             if (text === null || text === undefined) return '';
             const div = document.createElement('div');
             div.textContent = String(text);
             return div.innerHTML;
+        }
+
+        function updateSessionPill() {
+            document.getElementById('session-pill').innerText = `Session: ${currentSessionId}`;
         }
 
         function handleFileSelected(file) {
@@ -550,6 +754,48 @@
             } catch (err) {
                 console.error('Failed to load documents:', err);
             }
+        }
+
+        async function loadConversationMemory() {
+            try {
+                const res = await fetch(`/api/memory/session/${encodeURIComponent(currentSessionId)}`);
+                if (!res.ok) return;
+                const snap = await res.json();
+                const turns = snap.turns || [];
+                document.getElementById('memory-turn-count').innerText = `${turns.length} turn${turns.length === 1 ? '' : 's'}`;
+                const histEl = document.getElementById('conversation-history');
+                if (turns.length === 0) {
+                    histEl.innerHTML = '<p style="font-size:0.82rem; color:var(--text-muted);">No conversation turns yet. Follow-up questions in this session keep relevant context automatically.</p>';
+                    return;
+                }
+                histEl.innerHTML = turns.slice(-5).map(t => `
+                    <div class="history-item">
+                        <div style="font-size:0.78rem; font-weight:600; color:#ffffff;">Turn ${t.turn_index}: ${escapeHtml(t.user_query)}</div>
+                        ${t.resolved_query && t.resolved_query !== t.user_query ? `<div style="font-size:0.72rem; color:var(--cyan); margin-top:2px;">Resolved: ${escapeHtml(t.resolved_query)}</div>` : ''}
+                        ${t.entities && t.entities.length ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">Topics: ${escapeHtml(t.entities.slice(0, 4).join(', '))}</div>` : ''}
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load memory:', err);
+            }
+        }
+
+        async function resetSession() {
+            stopSpeech();
+            stopVoiceInput();
+            try {
+                await fetch(`/api/memory/session/${encodeURIComponent(currentSessionId)}`, { method: 'DELETE' });
+            } catch (_) {}
+            currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 10);
+            localStorage.setItem('rag_session_id', currentSessionId);
+            pendingClarificationQuery = null;
+            updateSessionPill();
+            loadConversationMemory();
+            document.getElementById('qa-results-container').innerHTML = `
+                <div class="card" style="text-align:center; color:var(--text-muted); font-size:0.88rem; padding:2rem;">
+                    Started a fresh conversation session. Ask a question above whenever ready.
+                </div>
+            `;
         }
 
         async function uploadDocument() {
@@ -635,30 +881,224 @@
             return escapeHtml(trimmed);
         }
 
-        async function askKnowledgeBase() {
-            const query = document.getElementById('query-input').value.trim();
+        // ================= M3.3: Web Speech API (STT & TTS) =================
+        function setVoiceStatus(msg, isError = false) {
+            const el = document.getElementById('voice-status');
+            if (!el) return;
+            el.innerText = msg;
+            el.style.color = isError ? '#fca5a5' : 'var(--text-secondary)';
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const startBtn = document.getElementById('voice-start-btn');
+            const restartBtn = document.getElementById('voice-restart-btn');
+            if (!SpeechRecognitionCtor) {
+                startBtn.disabled = true;
+                restartBtn.disabled = true;
+                setVoiceStatus('Voice recognition is not supported in this browser. Keyboard input works normally.');
+                return null;
+            }
+            return SpeechRecognitionCtor;
+        }
+
+        function startVoiceInput() {
+            const SpeechRecognitionCtor = initSpeechRecognition();
+            if (!SpeechRecognitionCtor) return;
+            stopSpeech();
+
+            if (speechRecognition && isRecognizing) {
+                return;
+            }
+
+            try {
+                speechRecognition = new SpeechRecognitionCtor();
+                speechRecognition.lang = document.getElementById('voice-lang-select').value || 'en-US';
+                speechRecognition.interimResults = true;
+                speechRecognition.continuous = false;
+
+                let finalTranscript = '';
+
+                speechRecognition.onstart = () => {
+                    isRecognizing = true;
+                    document.getElementById('voice-start-btn').disabled = true;
+                    document.getElementById('voice-start-btn').classList.add('btn-voice-active');
+                    document.getElementById('voice-stop-btn').disabled = false;
+                    setVoiceStatus('Listening... speak your question clearly.');
+                };
+
+                speechRecognition.onresult = (event) => {
+                    let interim = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript + ' ';
+                        } else {
+                            interim += transcript;
+                        }
+                    }
+                    const combined = (finalTranscript + interim).trim();
+                    if (combined) {
+                        document.getElementById('query-input').value = combined;
+                    }
+                };
+
+                speechRecognition.onerror = (event) => {
+                    const errMap = {
+                        'not-allowed': 'Microphone permission was denied. Please allow microphone access or type your question.',
+                        'service-not-allowed': 'Speech recognition permission was blocked by the browser.',
+                        'no-speech': 'No speech was detected. Click "Restart Voice" to try again.',
+                        'audio-capture': 'No working microphone was found.',
+                        'network': 'Speech recognition encountered a network error.',
+                        'aborted': 'Voice capture stopped.'
+                    };
+                    setVoiceStatus(errMap[event.error] || `Voice input error: ${event.error}`, event.error !== 'aborted');
+                };
+
+                speechRecognition.onend = () => {
+                    isRecognizing = false;
+                    document.getElementById('voice-start-btn').disabled = false;
+                    document.getElementById('voice-start-btn').classList.remove('btn-voice-active');
+                    document.getElementById('voice-stop-btn').disabled = true;
+                    const qVal = document.getElementById('query-input').value.trim();
+                    if (qVal) {
+                        setVoiceStatus('Transcription ready in the question box. Review or click "Get Grounded Answer".');
+                    }
+                };
+
+                speechRecognition.start();
+            } catch (err) {
+                isRecognizing = false;
+                setVoiceStatus(`Unable to start voice recognition: ${err.message}`, true);
+            }
+        }
+
+        function stopVoiceInput() {
+            if (speechRecognition && isRecognizing) {
+                try {
+                    speechRecognition.stop();
+                } catch (_) {}
+            }
+            isRecognizing = false;
+            document.getElementById('voice-start-btn').disabled = false;
+            document.getElementById('voice-start-btn').classList.remove('btn-voice-active');
+            document.getElementById('voice-stop-btn').disabled = true;
+        }
+
+        function restartVoiceInput() {
+            stopVoiceInput();
+            document.getElementById('query-input').value = '';
+            setTimeout(startVoiceInput, 120);
+        }
+
+        function loadTtsVoices() {
+            if (!('speechSynthesis' in window)) return;
+            availableVoices = window.speechSynthesis.getVoices() || [];
+            const select = document.getElementById('tts-voice-select');
+            if (!select) return;
+            const prev = select.value;
+            select.innerHTML = '<option value="">Default Voice</option>' + availableVoices.map((v, idx) =>
+                `<option value="${idx}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+            ).join('');
+            if (prev) select.value = prev;
+        }
+
+        if ('speechSynthesis' in window) {
+            loadTtsVoices();
+            window.speechSynthesis.onvoiceschanged = loadTtsVoices;
+        }
+
+        function cleanTextForSpeech(text) {
+            return (text || '').replace(/\[Doc:[^\]]+\]/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        function speakAnswer(textOverride) {
+            const textToRead = cleanTextForSpeech(textOverride || lastSpokenAnswerText);
+            if (!textToRead) return;
+            if (!('speechSynthesis' in window)) {
+                setVoiceStatus('Text-to-Speech is not supported in this browser.', true);
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = document.getElementById('voice-lang-select').value || 'en-US';
+            const voiceIdx = document.getElementById('tts-voice-select').value;
+            if (voiceIdx !== '' && availableVoices[Number(voiceIdx)]) {
+                utterance.voice = availableVoices[Number(voiceIdx)];
+            }
+            utterance.onstart = () => updateTtsStatus('Speaking response...');
+            utterance.onpause = () => updateTtsStatus('Playback paused.');
+            utterance.onresume = () => updateTtsStatus('Resumed playback...');
+            utterance.onend = () => updateTtsStatus('Playback finished.');
+            utterance.onerror = () => updateTtsStatus('Speech playback interrupted.');
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function pauseSpeech() {
+            if ('speechSynthesis' in window && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                updateTtsStatus('Playback paused.');
+            }
+        }
+
+        function resumeSpeech() {
+            if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+                updateTtsStatus('Resumed playback...');
+            }
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                updateTtsStatus('Playback stopped.');
+            }
+        }
+
+        function updateTtsStatus(msg) {
+            const el = document.getElementById('tts-status-label');
+            if (el) el.innerText = msg;
+        }
+
+        // ================= Query Resolution + Clarification + Transparency =================
+        async function askKnowledgeBase(clarificationReply = null) {
+            stopSpeech();
+            stopVoiceInput();
+
+            const queryInput = document.getElementById('query-input');
+            const query = clarificationReply !== null && pendingClarificationQuery
+                ? pendingClarificationQuery
+                : queryInput.value.trim();
+
             const domain = document.getElementById('domain-select').value;
             const top_k = parseInt(document.getElementById('topk-select').value, 10);
             const threshold = parseFloat(document.getElementById('threshold-slider').value);
             const container = document.getElementById('qa-results-container');
 
             if (!query) {
-                container.innerHTML = '<div class="card"><div class="alert alert-warn" style="margin-top:0;">Please enter a question.</div></div>';
+                container.innerHTML = '<div class="card"><div class="alert alert-warn" style="margin-top:0;">Please enter or dictate a question.</div></div>';
                 return;
             }
 
-            container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-secondary);">Searching uploaded documents and generating grounded answer...</div>';
+            container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-secondary);">Processing query, conversation context, and supporting evidence...</div>';
 
             try {
+                const payload = {
+                    query: query,
+                    domain: domain || null,
+                    top_k: top_k,
+                    similarity_threshold: threshold,
+                    session_id: currentSessionId,
+                    use_memory: true
+                };
+                if (clarificationReply !== null) {
+                    payload.clarification_response = clarificationReply;
+                }
+
                 const res = await fetch('/api/query/resolve', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        query: query,
-                        domain: domain || null,
-                        top_k: top_k,
-                        similarity_threshold: threshold
-                    })
+                    body: JSON.stringify(payload)
                 });
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}));
@@ -666,9 +1106,116 @@
                 }
                 const data = await res.json();
                 renderAnswer(data, threshold);
+                loadConversationMemory();
             } catch (err) {
                 container.innerHTML = `<div class="card"><div class="alert alert-warn" style="margin-top:0;">${escapeHtml(err.message)}</div></div>`;
             }
+        }
+
+        function submitClarificationFromInput() {
+            const replyEl = document.getElementById('clarification-reply-input');
+            const reply = replyEl ? replyEl.value.trim() : '';
+            if (!reply) return;
+            askKnowledgeBase(reply);
+        }
+
+        function submitClarificationOption(optionText) {
+            askKnowledgeBase(optionText);
+        }
+
+        function renderTransparencyPanel(data, threshold, confLevel, confPct, confScore) {
+            const chunks = (data.retrieved_chunks && data.retrieved_chunks.length > 0)
+                ? data.retrieved_chunks
+                : (data.retrieved_sources || []);
+            const citations = data.citations || [];
+            const citationsById = {};
+            citations.forEach(c => { citationsById[c.chunk_id] = c; });
+
+            const uniqueDocs = [...new Set(chunks.map(c => c.document_name).filter(Boolean))];
+            const topRel = chunks.length > 0 && chunks[0].similarity_score !== undefined
+                ? Number(chunks[0].similarity_score).toFixed(4)
+                : 'N/A';
+
+            const openAttr = !data.has_sufficient_evidence || confLevel === 'LOW' ? 'open' : '';
+
+            let inner = '';
+            if (uniqueDocs.length > 0) {
+                inner += `
+                    <div style="margin-bottom:0.85rem; font-size:0.8rem; color:var(--text-secondary);">
+                        <strong>Source Documents Used:</strong> ${uniqueDocs.map(d => `<span class="code-id">${escapeHtml(d)}</span>`).join(' ')}
+                    </div>
+                `;
+            }
+
+            if (citations.length > 0) {
+                inner += `
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:0.4rem;">Citation References</div>
+                    <div class="citation-chip-row">
+                        ${citations.map((c, i) => `
+                            <a class="citation-link" href="#chunk-${escapeHtml(c.chunk_id)}">
+                                [${i + 1}] ${escapeHtml(c.document_name)} &bull; Chunk ${c.chunk_index} (${escapeHtml(c.chunk_id)}) &bull; ${Number(c.relevance_score).toFixed(4)}
+                            </a>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (chunks.length === 0) {
+                inner += `
+                    <div class="alert alert-warn" style="margin-top:0;">
+                        <strong>No Supporting Chunks Passed Threshold (${Number(threshold).toFixed(2)}):</strong>
+                        ${escapeHtml(data.unavailable_message || 'No matching document evidence was available for this query.')}
+                    </div>
+                `;
+            } else {
+                inner += `<div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:0.5rem;">Retrieved Document Chunks (${chunks.length})</div>`;
+                chunks.forEach((src, idx) => {
+                    const cit = citationsById[src.chunk_id] || {};
+                    const relScore = src.similarity_score !== undefined && src.similarity_score !== null
+                        ? Number(src.similarity_score).toFixed(4)
+                        : (cit.relevance_score !== undefined ? Number(cit.relevance_score).toFixed(4) : 'N/A');
+                    const chunkIndex = src.chunk_index !== undefined && src.chunk_index !== null ? src.chunk_index : cit.chunk_index;
+                    const pageNum = src.page_number !== undefined && src.page_number !== null ? src.page_number : cit.page_number;
+                    const sectionName = src.section || cit.section;
+                    const rawText = src.text || '';
+
+                    inner += `
+                        <div class="evidence-card" id="chunk-${escapeHtml(src.chunk_id || idx)}">
+                            <div class="evidence-top">
+                                <div>
+                                    <div style="font-weight:700; color:#ffffff;">${escapeHtml(src.document_name || 'Unknown source')}</div>
+                                    <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px;">
+                                        Chunk ID: <span class="code-id">${escapeHtml(src.chunk_id || 'N/A')}</span>
+                                        ${chunkIndex !== undefined && chunkIndex !== null ? ` &bull; Chunk Index: ${chunkIndex}` : ''}
+                                        ${pageNum !== undefined && pageNum !== null ? ` &bull; Page: ${pageNum}` : ''}
+                                        ${sectionName ? ` &bull; Section: ${escapeHtml(sectionName)}` : ''}
+                                    </div>
+                                </div>
+                                <span class="badge">Rank #${src.rank || (idx + 1)} &bull; Score: ${escapeHtml(relScore)}</span>
+                            </div>
+                            <div class="evidence-passage">${renderPassageBody(rawText)}</div>
+                            <div class="evidence-meta">
+                                <div class="meta-group">
+                                    <span>Document ID: <span class="code-id">${escapeHtml(src.document_id || 'N/A')}</span></span>
+                                    <span>Relevance: <strong>${escapeHtml(relScore)}</strong></span>
+                                    <span>Confidence: <strong>${escapeHtml(confLevel)} (${escapeHtml(confPct)})</strong></span>
+                                </div>
+                                <button class="btn btn-sm" onclick="copyPassage(${JSON.stringify(rawText)}, this)">Copy passage</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            return `
+                <details class="transparency-panel" id="response-transparency-panel" ${openAttr}>
+                    <summary>
+                        <span>Response Transparency Panel (${chunks.length} chunk${chunks.length === 1 ? '' : 's'} &bull; ${uniqueDocs.length} doc${uniqueDocs.length === 1 ? '' : 's'} &bull; Top relevance: ${escapeHtml(topRel)})</span>
+                        <span class="badge">Confidence: ${escapeHtml(confLevel)} (${escapeHtml(confScore)}) &bull; Click to expand/collapse</span>
+                    </summary>
+                    <div class="transparency-body">${inner}</div>
+                </details>
+            `;
         }
 
         function renderAnswer(data, threshold) {
@@ -676,31 +1223,61 @@
             const classification = data.query_classification || {};
             const qType = (classification.query_type || 'unknown').toUpperCase();
 
+            let headerBadges = `<span class="badge">Type: ${escapeHtml(qType)}</span>`;
+            if (data.memory_context_used) {
+                headerBadges += ` <span class="badge badge-cyan">Memory: ${data.memory_turns_used} turn(s)</span>`;
+            }
+
             let html = `
                 <div class="card">
                     <div class="card-title">
                         <span>Question: ${escapeHtml(data.original_query)}</span>
-                        <span class="badge">Type: ${escapeHtml(qType)}</span>
+                        <div>${headerBadges}</div>
                     </div>
+                    ${data.resolved_query && data.resolved_query !== data.original_query ? `
+                        <div style="font-size:0.8rem; color:var(--cyan); margin-bottom:0.85rem;">
+                            Resolved with context: <strong>${escapeHtml(data.resolved_query)}</strong>
+                        </div>
+                    ` : ''}
             `;
 
             if (data.error) {
+                pendingClarificationQuery = null;
                 html += `<div class="alert alert-warn" style="margin-top:0;">${escapeHtml(data.error.message)}</div></div>`;
                 container.innerHTML = html;
                 return;
             }
 
             if (data.clarification_required) {
-                const msg = data.clarification_message || classification.reason || 'Please clarify your question.';
+                pendingClarificationQuery = data.original_query;
+                const msg = data.clarification_question || data.clarification_message || classification.reason || 'Please clarify your question.';
+                const options = data.suggested_options || [];
+                lastSpokenAnswerText = msg;
+
                 html += `
-                    <div class="alert alert-warn" style="margin-top:0;">
-                        <strong>Clarification Needed:</strong> ${escapeHtml(msg)}
+                    <div class="clarification-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
+                            <strong style="color:var(--warning);">Clarification Needed</strong>
+                            ${data.ambiguity_reason ? `<span class="badge badge-amber">${escapeHtml(data.ambiguity_reason)}</span>` : ''}
+                        </div>
+                        <p style="font-size:0.92rem; color:#fef08a; margin-bottom:0.65rem;">${escapeHtml(msg)}</p>
+                        ${options.length ? `
+                            <div class="option-chips">
+                                ${options.map(opt => `<button type="button" class="option-chip" onclick="submitClarificationOption(${JSON.stringify(opt)})">${escapeHtml(opt)}</button>`).join('')}
+                            </div>
+                        ` : ''}
+                        <div style="display:flex; gap:0.5rem; margin-top:0.65rem;">
+                            <input type="text" id="clarification-reply-input" placeholder="Type your clarification here..." onkeydown="if(event.key==='Enter'){submitClarificationFromInput();}">
+                            <button type="button" class="btn" style="width:auto; white-space:nowrap;" onclick="submitClarificationFromInput()">Submit Clarification</button>
+                        </div>
                     </div>
                 </div>`;
                 container.innerHTML = html;
+                if (document.getElementById('auto-speak-toggle').checked) speakAnswer(msg);
                 return;
             }
 
+            pendingClarificationQuery = null;
             const conf = data.confidence || {};
             const confLevel = (conf.level || 'low').toUpperCase();
             const confScore = conf.score !== undefined && conf.score !== null ? Number(conf.score).toFixed(4) : 'N/A';
@@ -708,21 +1285,34 @@
 
             if (!data.has_sufficient_evidence || data.generation_status === 'unavailable') {
                 const msg = data.unavailable_message || data.generated_answer || 'Not enough supporting evidence in uploaded documents.';
+                lastSpokenAnswerText = msg;
                 html += `
-                    <div class="alert alert-warn" style="margin-top:0;">
-                        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
-                            <strong>Insufficient Supporting Evidence</strong>
-                            <span>Confidence: <strong>${escapeHtml(confLevel)} (${escapeHtml(confPct)} | score: ${escapeHtml(confScore)})</strong></span>
+                    <div class="answer-box" style="border-left-color: var(--warning);">
+                        <div class="answer-header">
+                            <strong style="color:var(--warning);">Insufficient Supporting Evidence</strong>
+                            <span class="badge badge-amber">Confidence: ${escapeHtml(confLevel)} (${escapeHtml(confPct)} | score: ${escapeHtml(confScore)})</span>
                         </div>
-                        <p>${escapeHtml(msg)}</p>
-                        <p style="margin-top:0.5rem; font-size:0.78rem; color:var(--text-muted);">
+                        <div class="answer-text">${escapeHtml(msg)}</div>
+                        <div class="tts-bar">
+                            <button type="button" class="btn btn-sm" onclick="speakAnswer()">Read Aloud</button>
+                            <button type="button" class="btn btn-sm" onclick="pauseSpeech()">Pause</button>
+                            <button type="button" class="btn btn-sm" onclick="resumeSpeech()">Resume</button>
+                            <button type="button" class="btn btn-sm" onclick="stopSpeech()">Stop</button>
+                            <span class="voice-status" id="tts-status-label"></span>
+                        </div>
+                        <div class="confidence-note">
                             Threshold: ${Number(threshold).toFixed(2)}. Confidence is an application-level evidence/retrieval measure, not a calibrated probability.
-                        </p>
+                        </div>
                     </div>
+                    ${renderTransparencyPanel(data, threshold, confLevel, confPct, confScore)}
                 </div>`;
                 container.innerHTML = html;
+                if (document.getElementById('auto-speak-toggle').checked) speakAnswer(msg);
                 return;
             }
+
+            const answerText = data.generated_answer || '';
+            lastSpokenAnswerText = answerText;
 
             html += `
                 <div class="answer-box">
@@ -730,61 +1320,26 @@
                         <strong>Generated Answer</strong>
                         <span class="badge">Confidence: ${escapeHtml(confLevel)} (${escapeHtml(confPct)} | score: ${escapeHtml(confScore)})</span>
                     </div>
-                    <div class="answer-text">${escapeHtml(data.generated_answer || '')}</div>
+                    <div class="answer-text">${escapeHtml(answerText)}</div>
                     ${data.missing_information_note ? `<div class="alert alert-warn"><strong>Partial Evidence:</strong> ${escapeHtml(data.missing_information_note)}</div>` : ''}
+                    <div class="tts-bar">
+                        <button type="button" class="btn btn-sm" id="tts-play-btn" onclick="speakAnswer()">Read Aloud</button>
+                        <button type="button" class="btn btn-sm" id="tts-pause-btn" onclick="pauseSpeech()">Pause</button>
+                        <button type="button" class="btn btn-sm" id="tts-resume-btn" onclick="resumeSpeech()">Resume</button>
+                        <button type="button" class="btn btn-sm" id="tts-stop-btn" onclick="stopSpeech()">Stop</button>
+                        <span class="voice-status" id="tts-status-label"></span>
+                    </div>
                     <div class="confidence-note">
                         ${conf.explanation ? escapeHtml(conf.explanation) : 'Application-level confidence indicator based on retrieval quality and evidence coverage, not a statistically calibrated probability.'}
                     </div>
                 </div>
-            `;
+                ${renderTransparencyPanel(data, threshold, confLevel, confPct, confScore)}
+            </div>`;
 
-            const chunks = (data.retrieved_chunks && data.retrieved_chunks.length > 0)
-                ? data.retrieved_chunks
-                : (data.retrieved_sources || []);
-            const citationsById = {};
-            (data.citations || []).forEach(c => { citationsById[c.chunk_id] = c; });
-
-            html += `<div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:0.65rem;">Supporting Evidence (${chunks.length} chunk${chunks.length === 1 ? '' : 's'})</div>`;
-
-            chunks.forEach((src, idx) => {
-                const cit = citationsById[src.chunk_id] || {};
-                const relScore = src.similarity_score !== undefined && src.similarity_score !== null
-                    ? Number(src.similarity_score).toFixed(4)
-                    : (cit.relevance_score !== undefined ? Number(cit.relevance_score).toFixed(4) : 'N/A');
-                const chunkIndex = src.chunk_index !== undefined && src.chunk_index !== null ? src.chunk_index : cit.chunk_index;
-                const pageNum = src.page_number !== undefined && src.page_number !== null ? src.page_number : cit.page_number;
-                const sectionName = src.section || cit.section;
-                const rawText = src.text || '';
-
-                html += `
-                    <div class="evidence-card">
-                        <div class="evidence-top">
-                            <div>
-                                <div style="font-weight:700; color:#ffffff;">${escapeHtml(src.document_name || 'Unknown source')}</div>
-                                <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">
-                                    Chunk ID: <span class="code-id">${escapeHtml(src.chunk_id || 'N/A')}</span>
-                                    ${chunkIndex !== undefined && chunkIndex !== null ? ` &bull; Chunk Index: ${chunkIndex}` : ''}
-                                    ${pageNum !== undefined && pageNum !== null ? ` &bull; Page: ${pageNum}` : ''}
-                                    ${sectionName ? ` &bull; Section: ${escapeHtml(sectionName)}` : ''}
-                                </div>
-                            </div>
-                            <span class="badge">Rank #${src.rank || (idx + 1)} &bull; Score: ${escapeHtml(relScore)}</span>
-                        </div>
-                        <div class="evidence-passage">${renderPassageBody(rawText)}</div>
-                        <div class="evidence-meta">
-                            <div class="meta-group">
-                                <span>Document ID: <span class="code-id">${escapeHtml(src.document_id || 'N/A')}</span></span>
-                                <span>Relevance Score: <strong>${escapeHtml(relScore)}</strong></span>
-                                <span>Confidence: <strong>${escapeHtml(confLevel)} (${escapeHtml(confPct)})</strong></span>
-                            </div>
-                            <button class="btn btn-sm" onclick="copyPassage(${JSON.stringify(rawText)}, this)">Copy passage</button>
-                        </div>
-                    </div>
-                `;
-            });
-
-            html += '</div>';
             container.innerHTML = html;
+            if (document.getElementById('auto-speak-toggle').checked) {
+                speakAnswer(answerText);
+            }
         }
 
         document.getElementById('query-input').addEventListener('keydown', (e) => {
@@ -793,7 +1348,12 @@
             }
         });
 
-        window.addEventListener('DOMContentLoaded', loadDocumentList);
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSessionPill();
+            initSpeechRecognition();
+            loadDocumentList();
+            loadConversationMemory();
+        });
     </script>
 </body>
 </html>

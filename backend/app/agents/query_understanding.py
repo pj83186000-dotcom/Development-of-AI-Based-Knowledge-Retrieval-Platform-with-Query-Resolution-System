@@ -17,6 +17,45 @@ from backend.app.ingestion.embedder import encode_query, get_embedding_model
 
 _SHARED_ANCHOR_EMBEDDINGS: Optional[Dict["QueryType", np.ndarray]] = None
 
+_PRONOUN_RE = re.compile(r"\b(it|this|that|they|them|these|those|its|their)\b", re.IGNORECASE)
+_CLAUSE_JOIN_RE = re.compile(r"(?:[,;]|\b(?:and|where|when|while|because|after|before|so)\b)", re.IGNORECASE)
+_FOLLOWUP_LEAD_RE = re.compile(
+    r"^\s*(?:and|also|what about|how about|tell me more|more details|explain more|"
+    r"can you elaborate|same for|compare that|what else|why|how)\b",
+    re.IGNORECASE,
+)
+_TOPIC_STOPWORDS = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for",
+    "from", "how", "i", "in", "is", "it", "its", "me", "more", "of", "on", "or",
+    "tell", "that", "the", "their", "them", "these", "this", "those", "to", "was",
+    "what", "when", "where", "which", "who", "why", "with", "you", "your", "about",
+})
+_TOPIC_TOKEN_RE = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_\-\.]*")
+
+
+def extract_topic_terms(text: str) -> List[str]:
+    """Extract ordered, deduplicated content terms from a query."""
+    seen = set()
+    terms: List[str] = []
+    for tok in _TOPIC_TOKEN_RE.findall((text or "").lower()):
+        if len(tok) >= 2 and tok not in _TOPIC_STOPWORDS and tok not in seen:
+            seen.add(tok)
+            terms.append(tok)
+    return terms
+
+
+def has_dangling_pronoun(query: str) -> bool:
+    """Return True if a pronoun likely refers to external/prior context rather than an earlier clause subject."""
+    stripped = (query or "").strip()
+    if not _PRONOUN_RE.search(stripped):
+        return False
+
+    clauses = [c.strip() for c in _CLAUSE_JOIN_RE.split(stripped) if c.strip()]
+    if len(clauses) >= 2 and not _PRONOUN_RE.search(clauses[0]):
+        if extract_topic_terms(clauses[0]) and not _FOLLOWUP_LEAD_RE.match(clauses[1]):
+            return False
+    return True
+
 
 class QueryType(str, Enum):
     """Supported query taxonomy categories for Milestone 2.1."""
@@ -274,6 +313,7 @@ class QueryUnderstandingAgent:
                     "confidence": 0.90,
                 }
 
+        # 5. Dangling pronoun without clear subject in the query
         lower_q = cleaned_query.lower()
         has_pronoun = any(p.search(lower_q) for p in self._COMPILED_PRONOUNS)
         if has_pronoun and not entities and num_tokens <= 5:

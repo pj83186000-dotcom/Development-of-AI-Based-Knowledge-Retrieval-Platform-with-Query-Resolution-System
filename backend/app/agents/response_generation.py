@@ -500,6 +500,7 @@ class ResponseGenerationAgent:
         query: str,
         query_type: QueryType,
         chunks: List[RetrievedPassage],
+        conversation_context: Optional[str] = None,
     ) -> str:
         """Build the auditable grounded generation prompt injecting retrieved context blocks."""
         style_instruction = self.QUERY_TYPE_PROMPTS.get(
@@ -524,9 +525,15 @@ class ResponseGenerationAgent:
             context_blocks.append(f"{header}\n{chunk.text.strip()}")
 
         context_section = "\n\n".join(context_blocks) if context_blocks else "(No retrieved context available)"
+        conv_block = (
+            f"Relevant Conversation Context:\n{conversation_context.strip()}\n\n"
+            if conversation_context and conversation_context.strip()
+            else ""
+        )
         return (
             f"{self.SYSTEM_PROMPT}\n\n"
             f"{style_instruction}\n\n"
+            f"{conv_block}"
             f"Retrieved Context:\n{context_section}\n\n"
             f"User Query: {query}\n"
             f"Grounded Answer:"
@@ -741,6 +748,7 @@ class ResponseGenerationAgent:
         retrieval_explanation: Optional[str] = None,
         min_relevance_threshold: Optional[float] = None,
         session_id: Optional[str] = None,
+        conversation_context: Optional[str] = None,
     ) -> ResponseGenerationResponse:
         """Generate a grounded, cited answer from M2.1 classification and M2.2 retrieval output."""
         threshold = (
@@ -864,7 +872,12 @@ class ResponseGenerationAgent:
                 session_id=session_id,
             )
 
-        prompt = self.build_prompt(query=query.strip(), query_type=parsed_qtype, chunks=supporting_chunks)
+        prompt = self.build_prompt(
+            query=query.strip(),
+            query_type=parsed_qtype,
+            chunks=supporting_chunks,
+            conversation_context=conversation_context,
+        )
         try:
             raw_answer = self.provider.generate(
                 prompt=prompt,
@@ -937,6 +950,7 @@ class ResponseGenerationAgent:
         self,
         retrieval_response: RetrievalAgentResponse,
         min_relevance_threshold: Optional[float] = None,
+        conversation_context: Optional[str] = None,
     ) -> ResponseGenerationResponse:
         """Direct modular handoff accepting an M2.2 RetrievalAgentResponse."""
         if not isinstance(retrieval_response, RetrievalAgentResponse):
@@ -964,4 +978,5 @@ class ResponseGenerationAgent:
                 else min_relevance_threshold
             ),
             session_id=retrieval_response.session_id,
+            conversation_context=conversation_context,
         )

@@ -99,3 +99,36 @@ CREATE TABLE IF NOT EXISTS responses (
 
 CREATE INDEX IF NOT EXISTS idx_responses_query_id ON responses(query_id);
 
+-- 7. Conversation Sessions Table (Milestone 3.1 / 3.2 session state, isolated from permanent KB)
+CREATE TABLE IF NOT EXISTS conversation_sessions (
+    session_id VARCHAR(64) PRIMARY KEY,
+    pending_original_query TEXT,
+    pending_clarification_question TEXT,
+    pending_ambiguity_reason TEXT,
+    pending_sub_queries_json TEXT DEFAULT '[]',
+    active_domain VARCHAR(50),
+    active_entities_json TEXT DEFAULT '[]',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 8. Conversation Turns Table (Milestone 3.2 multi-turn memory, isolated from permanent KB)
+CREATE TABLE IF NOT EXISTS conversation_turns (
+    id VARCHAR(64) PRIMARY KEY,
+    session_id VARCHAR(64) NOT NULL,
+    turn_index INTEGER NOT NULL CHECK(turn_index >= 1),
+    user_query TEXT NOT NULL,
+    resolved_query TEXT NOT NULL,
+    clarification_question TEXT,
+    clarification_response TEXT,
+    assistant_response TEXT,
+    query_type VARCHAR(20),
+    domain VARCHAR(50),
+    entities_json TEXT DEFAULT '[]',
+    referenced_documents_json TEXT DEFAULT '[]',
+    has_sufficient_evidence INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (session_id) REFERENCES conversation_sessions(session_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_conv_turns_session_idx ON conversation_turns(session_id, turn_index);
+
