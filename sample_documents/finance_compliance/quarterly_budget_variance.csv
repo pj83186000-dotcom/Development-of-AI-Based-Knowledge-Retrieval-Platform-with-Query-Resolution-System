@@ -1,0 +1,5 @@
+cost_center,quarter,budget_usd,actual_usd,variance_pct,status
+CC-101 Engineering,Q1,450000,462000,+2.7%,Review
+CC-204 Cloud Infra,Q1,300000,285000,-5.0%,Under Budget
+CC-309 Compliance,Q1,180000,179500,-0.3%,On Track
+CC-412 Marketing,Q1,220000,248600,+13.0%,Escalated

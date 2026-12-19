@@ -119,25 +119,25 @@ class QueryUnderstandingAgent:
     PROCEDURAL_PATTERNS = [
         r"\bhow (?:to|do i|can i|can we|should i|to correctly)\b",
         r"\bsteps? (?:to|for|in|involved in)\b",
-        r"\b(?:step-by-step|walkthrough|guide to|instructions for)\b",
+        r"\b(?:step-by-step|walkthrough|walk me through|guide to|instructions for)\b",
         r"\b(?:procedure|protocol|workflow|guidelines?|checklist) for\b",
-        r"\bhow (?:is|are) .+ (?:configured|deployed|installed|setup|managed|triage|administered|executed|calculated)\b",
-        r"\b(?:setup|configure|deploy|install|restart|upgrade|scale|roll back|triage)\b",
-        r"\bwhat (?:are the steps|is the process|is the procedure|action occurs|to do when)\b",
+        r"\bhow (?:is|are) .+ (?:configured|deployed|installed|setup|managed|triage|administered|executed|calculated|onboarded|approved)\b",
+        r"\b(?:setup|configure|deploy|install|restart|upgrade|scale|roll back|triage|onboard)\b",
+        r"\bwhat (?:are the steps|is the process|is the procedure|action occurs|happens when|to do when)\b",
         r"\bwhat should be done\b",
     ]
 
     FACTUAL_PATTERNS = [
         r"\bwhat (?:is|are|was|were|does|do|did)\b",
-        r"\bdefine\b|\bdefinition of\b|\bexplain\b",
-        r"\bwhat is the (?:role|purpose|function|meaning|definition|range|value|limit|cutoff)\b",
+        r"\bdefine\b|\bdefinition of\b|\bexplain\b|\bdescribe\b",
+        r"\bwhat is the (?:role|purpose|function|meaning|definition|range|value|limit|cap|cutoff|threshold|retention)\b",
         r"\b(?:which port|what port|default port|port number)\b",
         r"\bhow (?:many|much|long|often)\b",
-        r"\b(?:normal range|reference range|resting heart rate|safe dosage|cutoff threshold)\b",
-        r"\bwho (?:is|are|developed|invented)\b",
-        r"\bwhen (?:was|is|does)\b",
+        r"\b(?:normal range|reference range|resting heart rate|safe dosage|cutoff threshold|approval threshold|per diem)\b",
+        r"\bwho (?:is|are|developed|invented|approves)\b",
+        r"\bwhen (?:was|is|does|do)\b",
         r"\bdoes .+ (?:support|have|contain|require)\b",
-        r"\bis .+ (?:required|supported|allowed|safe)\b",
+        r"\bis .+ (?:required|supported|allowed|safe|mandatory)\b",
     ]
 
     DANGLING_PRONOUNS = [
@@ -159,10 +159,27 @@ class QueryUnderstandingAgent:
         "pulse oximetry", "irb", "investigational new drug", "pharmacokinetics",
     ]
 
+    FINANCE_COMPLIANCE_ENTITIES = [
+        "expense", "reimbursement", "per diem", "lodging", "receipt", "vendor",
+        "procurement", "purchase order", "invoice", "w-9", "w-8ben", "sox",
+        "sarbanes-oxley", "audit", "segregation of duties", "journal entry",
+        "budget", "variance", "cost center", "cfo", "controller", "erp", "compliance",
+        "rfp", "micro-purchase",
+    ]
+
+    _ABBREVIATION_EXPANSIONS = {
+        "k8s": "kubernetes",
+        "mtls": "mutual tls",
+        "po": "purchase order",
+        "sox": "sarbanes-oxley sox",
+        "rfp": "request for proposal rfp",
+    }
+
     _CLOUD_ENTITY_SET = frozenset(CLOUD_ENTITIES)
     _HEALTHCARE_ENTITY_SET = frozenset(HEALTHCARE_ENTITIES)
+    _FINANCE_ENTITY_SET = frozenset(FINANCE_COMPLIANCE_ENTITIES)
     _QUESTION_WORDS = frozenset(
-        {"what", "how", "who", "when", "why", "which", "compare", "define", "steps", "explain"}
+        {"what", "how", "who", "when", "why", "which", "compare", "define", "steps", "explain", "describe"}
     )
 
     _COMPILED_COMPARATIVE = tuple(re.compile(p) for p in COMPARATIVE_PATTERNS)
@@ -170,7 +187,16 @@ class QueryUnderstandingAgent:
     _COMPILED_FACTUAL = tuple(re.compile(p) for p in FACTUAL_PATTERNS)
     _COMPILED_PRONOUNS = tuple(re.compile(p) for p in DANGLING_PRONOUNS)
     _ENTITY_PATTERN = re.compile(
-        r"\b(?:" + "|".join(re.escape(t) for t in sorted(CLOUD_ENTITIES + HEALTHCARE_ENTITIES, key=len, reverse=True)) + r")\b"
+        r"\b(?:"
+        + "|".join(
+            re.escape(t)
+            for t in sorted(
+                CLOUD_ENTITIES + HEALTHCARE_ENTITIES + FINANCE_COMPLIANCE_ENTITIES,
+                key=len,
+                reverse=True,
+            )
+        )
+        + r")\b"
     )
 
     MAX_QUERY_LENGTH = 1000
@@ -261,15 +287,26 @@ class QueryUnderstandingAgent:
 
     def _detect_domain(self, entities: List[str]) -> Optional[str]:
         """Infer knowledge domain in O(|entities|) using frozenset lookups."""
-        cloud_count = sum(1 for e in entities if e in self._CLOUD_ENTITY_SET)
-        health_count = sum(1 for e in entities if e in self._HEALTHCARE_ENTITY_SET)
-        if cloud_count > health_count:
-            return "cloud_devops"
-        if health_count > cloud_count:
-            return "healthcare"
-        if cloud_count > 0:
-            return "general"
-        return None
+        counts = {
+            "cloud_devops": sum(1 for e in entities if e in self._CLOUD_ENTITY_SET),
+            "healthcare": sum(1 for e in entities if e in self._HEALTHCARE_ENTITY_SET),
+            "finance_compliance": sum(1 for e in entities if e in self._FINANCE_ENTITY_SET),
+        }
+        best_domain = max(counts, key=lambda d: counts[d])
+        best_count = counts[best_domain]
+        if best_count == 0:
+            return None
+        ties = [d for d, c in counts.items() if c == best_count]
+        return "general" if len(ties) > 1 else best_domain
+
+    def _expand_query_abbreviations(self, text: str) -> str:
+        """Expand known domain abbreviations to improve dense retrieval recall without altering normal text."""
+        expanded = text
+        for abbr, full in self._ABBREVIATION_EXPANSIONS.items():
+            pat = re.compile(rf"\b{re.escape(abbr)}\b", re.IGNORECASE)
+            if pat.search(expanded) and full not in expanded.lower():
+                expanded = pat.sub(full, expanded)
+        return expanded
 
     def _check_ambiguity_heuristics(
         self,
@@ -419,7 +456,8 @@ class QueryUnderstandingAgent:
     ) -> QueryUnderstandingResult:
         """Execute rule + embedding classification on a validated query string."""
         cleaned = clean_text(raw_query) if raw_query.strip() else ""
-        entities = self._extract_entities(cleaned) if cleaned else []
+        search_normalized = self._expand_query_abbreviations(cleaned) if cleaned else ""
+        entities = self._extract_entities(search_normalized) if search_normalized else []
         detected_domain = domain_hint or (self._detect_domain(entities) if entities else None)
 
         ambiguity_info = self._check_ambiguity_heuristics(raw_query, cleaned, entities)
@@ -516,7 +554,7 @@ class QueryUnderstandingAgent:
             clarification_message=clarification_msg,
             detected_domain=detected_domain,
             key_entities=entities,
-            normalized_query=cleaned,
+            normalized_query=search_normalized,
             intent_scores=norm_scores,
         )
 

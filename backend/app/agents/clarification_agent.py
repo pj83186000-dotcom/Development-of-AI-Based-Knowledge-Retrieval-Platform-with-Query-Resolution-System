@@ -108,20 +108,23 @@ class ClarificationAgent:
     )
 
     _GENERIC_MULTI_INTERP_TERMS = {
-        "policy": ("network security policy", "clinical trial protocol"),
-        "policies": ("network security policy", "clinical trial protocol"),
+        "policy": ("network security policy", "expense reimbursement policy"),
+        "policies": ("network security policy", "expense reimbursement policy"),
         "guidelines": ("hospital patient triage guidelines", "deployment pipeline guidelines"),
         "guideline": ("hospital patient triage guidelines", "deployment pipeline guidelines"),
         "protocol": ("clinical trial protocol", "network security / mTLS protocol"),
         "protocols": ("clinical trial protocol", "network security / mTLS protocol"),
-        "metrics": ("server incident metrics", "vital signs reference ranges"),
-        "ranges": ("vital signs reference ranges", "heart rate / blood pressure ranges"),
-        "range": ("vital signs reference ranges", "heart rate / blood pressure ranges"),
-        "setup": ("Kubernetes cluster setup", "CI/CD deployment pipeline setup"),
+        "metrics": ("server incident metrics", "quarterly budget variance metrics"),
+        "ranges": ("vital signs reference ranges", "procurement spend ranges"),
+        "range": ("vital signs reference ranges", "procurement spend ranges"),
+        "setup": ("Kubernetes cluster setup", "vendor onboarding setup"),
         "configuration": ("Kubernetes rolling update configuration", "network security configuration"),
         "architecture": ("Kubernetes cluster architecture", "system architecture"),
         "schedule": ("pediatric vaccination schedule", "deployment schedule"),
         "levels": ("ESI triage levels", "clinical trial phases"),
+        "approval": ("expense reimbursement approval thresholds", "vendor onboarding approval"),
+        "audit": ("SOX financial audit controls", "security vulnerability audit"),
+        "budget": ("quarterly budget variance", "department budget limits"),
     }
 
     _PRONOUN_RE = re.compile(r"\b(it|this|that|they|them|these|those|its|their)\b", re.IGNORECASE)
@@ -204,8 +207,8 @@ class ClarificationAgent:
                     else:
                         domain_note = ""
                     question = (
-                        f"Multiple topics match '{tok}'{domain_note}. "
-                        f"Which specific {tok} are you asking about (for example: {options[0]} or {options[1]})?"
+                        f"Your query mentions '{tok}'{domain_note}, which can refer to several topics. "
+                        f"Which specific {tok} do you mean (e.g., {options[0]} or {options[1]})?"
                     )
                     return question, options
         return None
@@ -356,8 +359,8 @@ class ClarificationAgent:
                 amb_reason = AmbiguityReason.UNCLEAR_TERMINOLOGY
                 topic_hint = u.normalized_query or query.strip()
                 question = (
-                    f"'{topic_hint}' is too brief or general to answer accurately. "
-                    f"Could you specify what you want to know about '{topic_hint}' (for example, a definition, steps, values, or a comparison)?"
+                    f"'{topic_hint}' needs a bit more context. "
+                    f"What specifically about '{topic_hint}' would you like (definition, steps, threshold values, or comparison)?"
                 )
 
             options: List[str] = []

@@ -94,7 +94,7 @@ class ConversationMemoryAgent:
         db_path: Optional[str] = None,
         max_stored_turns: int = 20,
         max_context_turns: int = 3,
-        max_context_chars: int = 800,
+        max_context_chars: int = 600,
         understanding_agent: Optional[QueryUnderstandingAgent] = None,
     ):
         self.db_path = db_path
@@ -370,12 +370,13 @@ class ConversationMemoryAgent:
         return False
 
     def _build_bounded_summary(self, turns: List[ConversationTurnRecord]) -> str:
-        """Build a concise, bounded summary of relevant prior turns."""
+        """Build a concise, bounded summary of relevant prior turns without citation/boilerplate bloat."""
         lines: List[str] = []
         total_chars = 0
         for t in turns[-self.max_context_turns:]:
             docs = ", ".join(d.document_name for d in t.referenced_documents[:2])
-            snippet = (t.assistant_response or "").replace("\n", " ")[:180].strip()
+            clean_resp = re.sub(r"\[Doc:[^\]]+\]", "", t.assistant_response or "")
+            snippet = re.sub(r"\s+", " ", clean_resp)[:150].strip()
             entry = f"Turn {t.turn_index} Q: {t.resolved_query}"
             if docs:
                 entry += f" [Docs: {docs}]"

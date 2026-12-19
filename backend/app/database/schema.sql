@@ -132,3 +132,33 @@ CREATE TABLE IF NOT EXISTS conversation_turns (
 
 CREATE INDEX IF NOT EXISTS idx_conv_turns_session_idx ON conversation_turns(session_id, turn_index);
 
+-- 9. Query Analytics & Knowledge Gap Detection Table (Milestone 4.1, isolated from permanent KB)
+CREATE TABLE IF NOT EXISTS query_analytics (
+    id VARCHAR(64) PRIMARY KEY,
+    session_id VARCHAR(64),
+    query_text TEXT NOT NULL,
+    resolved_query TEXT NOT NULL,
+    normalized_theme TEXT NOT NULL,
+    query_type VARCHAR(20) NOT NULL,
+    domain VARCHAR(50) NOT NULL DEFAULT 'general',
+    resolution_path VARCHAR(30) NOT NULL CHECK(
+        resolution_path IN ('answered', 'clarification_required', 'unavailable', 'low_confidence', 'invalid_input', 'error')
+    ),
+    clarification_required INTEGER NOT NULL DEFAULT 0,
+    clarification_resolved INTEGER NOT NULL DEFAULT 0,
+    has_sufficient_evidence INTEGER NOT NULL DEFAULT 0,
+    confidence_level VARCHAR(20) NOT NULL DEFAULT 'low',
+    confidence_score REAL NOT NULL DEFAULT 0.0,
+    top_similarity_score REAL NOT NULL DEFAULT -1.0,
+    num_retrieved_chunks INTEGER NOT NULL DEFAULT 0,
+    response_time_ms REAL NOT NULL DEFAULT 0.0,
+    referenced_documents_json TEXT DEFAULT '[]',
+    referenced_chunks_json TEXT DEFAULT '[]',
+    topic_tags_json TEXT DEFAULT '[]',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_analytics_domain ON query_analytics(domain);
+CREATE INDEX IF NOT EXISTS idx_analytics_path ON query_analytics(resolution_path);
+CREATE INDEX IF NOT EXISTS idx_analytics_created ON query_analytics(created_at);
+

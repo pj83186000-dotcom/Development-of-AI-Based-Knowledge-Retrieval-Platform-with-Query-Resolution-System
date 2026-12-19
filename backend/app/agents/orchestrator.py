@@ -1,14 +1,16 @@
-"""Query Resolution Orchestration Layer for Milestone 2 & Milestone 3.
+"""Query Resolution Orchestration Layer for Milestone 2, Milestone 3, and Milestone 4.
 
-Connects all five specialized agents sequentially:
+Connects all specialized agents sequentially:
     Conversation Memory (M3.2) -> Query Understanding (M2.1) ->
     Clarification Gate (M3.1) -> Retrieval (M2.2) -> Response Generation (M2.3) ->
-    Conversation Memory Update (M3.2) -> Final Response
+    Conversation Memory Update (M3.2) -> Query Analytics & Gap Tracking (M4.1) -> Final Response
 """
 
+import time
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
+from backend.app.agents.analytics_agent import QueryAnalyticsAgent
 from backend.app.agents.clarification_agent import (
     ClarificationAgent,
     PendingClarification,
@@ -25,6 +27,7 @@ from backend.app.agents.query_understanding import (
 )
 from backend.app.agents.response_generation import (
     ConfidenceIndicator,
+    ConfidenceLevel,
     GenerationStatus,
     GroundednessStatus,
     ResponseGenerationAgent,
@@ -95,6 +98,7 @@ class OrchestrationResponse(BaseModel):
     unavailable_message: Optional[str] = None
     error: Optional[OrchestrationError] = None
     session_id: Optional[str] = None
+    response_time_ms: Optional[float] = Field(default=None, ge=0.0)
 
 
 class QueryResolutionOrchestrator:
@@ -117,6 +121,7 @@ class QueryResolutionOrchestrator:
         response_generation_agent: Optional[ResponseGenerationAgent] = None,
         clarification_agent: Optional[ClarificationAgent] = None,
         conversation_memory_agent: Optional[ConversationMemoryAgent] = None,
+        analytics_agent: Optional[QueryAnalyticsAgent] = None,
         db_path: Optional[str] = None,
     ):
         self.qua = query_understanding_agent or QueryUnderstandingAgent(use_embeddings=True)
@@ -127,6 +132,66 @@ class QueryResolutionOrchestrator:
             db_path=db_path or self.ra.db_path,
             understanding_agent=self.qua,
         )
+        self.aa = analytics_agent or QueryAnalyticsAgent(db_path=db_path or self.ra.db_path)
+
+    def _record_analytics(
+        self,
+        enabled: bool,
+        start_time: float,
+        query_text: str,
+        resolved_query: Optional[str],
+        query_type: str,
+        domain: str,
+        resolution_path: str,
+        clarification_required: bool = False,
+        clarification_resolved: bool = False,
+        has_sufficient_evidence: bool = False,
+        confidence: Optional[ConfidenceIndicator] = None,
+        retrieval: Optional[RetrievalAgentResponse] = None,
+        citations: Optional[List[SourceCitation]] = None,
+        topic_tags: Optional[List[str]] = None,
+        session_id: Optional[str] = None,
+    ) -> float:
+        """Compute elapsed latency in ms and persist analytics safely when enabled."""
+        elapsed_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
+        if not enabled or not query_text.strip():
+            return elapsed_ms
+        try:
+            doc_seen: Dict[str, Dict[str, str]] = {}
+            for c in (citations or []):
+                if c.document_name and c.document_id not in doc_seen:
+                    doc_seen[c.document_id] = {"document_id": c.document_id, "document_name": c.document_name}
+            if not doc_seen and retrieval is not None:
+                for m in retrieval.source_metadata:
+                    if m.document_name and m.document_id not in doc_seen:
+                        doc_seen[m.document_id] = {"document_id": m.document_id, "document_name": m.document_name}
+            ref_docs = list(doc_seen.values())
+            ref_chunks = [c.chunk_id for c in (citations or []) if c.chunk_id]
+            if not ref_chunks and retrieval is not None:
+                ref_chunks = [p.chunk_id for p in retrieval.retrieved_chunks if p.chunk_id]
+
+            self.aa.record_query_event(
+                query_text=query_text,
+                resolved_query=resolved_query,
+                query_type=query_type,
+                domain=domain or "general",
+                resolution_path=resolution_path,
+                clarification_required=clarification_required,
+                clarification_resolved=clarification_resolved,
+                has_sufficient_evidence=has_sufficient_evidence,
+                confidence_level=confidence.level.value if confidence else "unavailable",
+                confidence_score=confidence.score if confidence else 0.0,
+                top_similarity_score=max(0.0, float(retrieval.max_similarity_score)) if retrieval else 0.0,
+                num_retrieved_chunks=retrieval.num_retrieved_chunks if retrieval else 0,
+                response_time_ms=elapsed_ms,
+                referenced_documents=ref_docs,
+                referenced_chunks=ref_chunks,
+                topic_tags=topic_tags or [],
+                session_id=session_id,
+            )
+        except Exception:
+            pass
+        return elapsed_ms
 
     @staticmethod
     def _error_response(
@@ -138,7 +203,9 @@ class QueryResolutionOrchestrator:
         classification: Optional[QueryUnderstandingResult] = None,
         retrieved_sources: Optional[List[SourceMetadata]] = None,
         retrieval_status: Optional[RetrievalStatus] = None,
+        error: Optional[OrchestrationError] = None,
         session_id: Optional[str] = None,
+        response_time_ms: Optional[float] = None,
     ) -> OrchestrationResponse:
         sources = retrieved_sources or []
         return OrchestrationResponse(
@@ -156,6 +223,7 @@ class QueryResolutionOrchestrator:
             has_sufficient_evidence=False,
             error=OrchestrationError(stage=stage, code=code, message=message),
             session_id=session_id,
+            response_time_ms=response_time_ms,
         )
 
     @staticmethod
@@ -262,8 +330,11 @@ class QueryResolutionOrchestrator:
         clarification_response: Optional[str] = None,
         use_memory: bool = True,
         log_to_db: bool = True,
+        log_analytics: Optional[bool] = None,
     ) -> OrchestrationResponse:
-        """Execute Memory -> QUA -> Clarification Gate -> Retrieval -> Generation -> Memory."""
+        """Execute Memory -> QUA -> Clarification Gate -> Retrieval -> Generation -> Memory -> Analytics."""
+        start_time = time.perf_counter()
+        eff_log_analytics = log_to_db if log_analytics is None else log_analytics
         if query is None or not isinstance(query, str) or not query.strip():
             return self._error_response(
                 original_query="" if query is None else str(query),
@@ -331,6 +402,19 @@ class QueryResolutionOrchestrator:
                 ambiguity_reason=amb_reason,
             )
             if resolution.still_requires_clarification:
+                elapsed_ms = self._record_analytics(
+                    enabled=eff_log_analytics,
+                    start_time=start_time,
+                    query_text=query,
+                    resolved_query=resolution.refined_query,
+                    query_type=QueryType.AMBIGUOUS.value,
+                    domain=domain or "general",
+                    resolution_path="clarification_required",
+                    clarification_required=True,
+                    clarification_resolved=False,
+                    has_sufficient_evidence=False,
+                    session_id=session_id,
+                )
                 return OrchestrationResponse(
                     original_query=query,
                     resolved_query=resolution.refined_query,
@@ -350,6 +434,7 @@ class QueryResolutionOrchestrator:
                     has_sufficient_evidence=False,
                     error=None,
                     session_id=session_id,
+                    response_time_ms=elapsed_ms,
                 )
             effective_query = resolution.refined_query
             if session_id:
@@ -372,6 +457,19 @@ class QueryResolutionOrchestrator:
                     ambiguity_reason=pending.ambiguity_reason,
                 )
                 if resolution.still_requires_clarification:
+                    elapsed_ms = self._record_analytics(
+                        enabled=eff_log_analytics,
+                        start_time=start_time,
+                        query_text=query,
+                        resolved_query=resolution.refined_query,
+                        query_type=QueryType.AMBIGUOUS.value,
+                        domain=domain or "general",
+                        resolution_path="clarification_required",
+                        clarification_required=True,
+                        clarification_resolved=False,
+                        has_sufficient_evidence=False,
+                        session_id=session_id,
+                    )
                     return OrchestrationResponse(
                         original_query=query,
                         resolved_query=resolution.refined_query,
@@ -391,6 +489,7 @@ class QueryResolutionOrchestrator:
                         has_sufficient_evidence=False,
                         error=None,
                         session_id=session_id,
+                        response_time_ms=elapsed_ms,
                     )
                 effective_query = resolution.refined_query
                 self.ca.clear_pending(session_id)
@@ -486,6 +585,20 @@ class QueryResolutionOrchestrator:
                     except Exception:
                         pass
 
+            elapsed_ms = self._record_analytics(
+                enabled=eff_log_analytics,
+                start_time=start_time,
+                query_text=query,
+                resolved_query=effective_query,
+                query_type=classification.query_type.value,
+                domain=domain or classification.detected_domain or "general",
+                resolution_path="clarification_required",
+                clarification_required=True,
+                clarification_resolved=False,
+                has_sufficient_evidence=False,
+                topic_tags=classification.key_entities,
+                session_id=session_id,
+            )
             return OrchestrationResponse(
                 original_query=query,
                 resolved_query=effective_query,
@@ -513,6 +626,7 @@ class QueryResolutionOrchestrator:
                 has_sufficient_evidence=False,
                 error=None,
                 session_id=session_id,
+                response_time_ms=elapsed_ms,
             )
 
         # --- Stage 5: M2.2 Retrieval (single or multi-part) ---
@@ -612,6 +726,13 @@ class QueryResolutionOrchestrator:
             )
 
         # --- Stage 7: Persist Turn in Conversation Memory (M3.2) ---
+        resolved_domain = (
+            (generation.citations[0].domain if generation.citations else None)
+            or (retrieval.source_metadata[0].domain if retrieval.source_metadata else None)
+            or domain
+            or classification.detected_domain
+            or "general"
+        )
         if session_id and use_memory:
             try:
                 doc_map: Dict[str, ReferencedDocument] = {}
@@ -625,17 +746,13 @@ class QueryResolutionOrchestrator:
                     else:
                         doc_map[c.document_id].chunk_ids.append(c.chunk_id)
 
-                turn_domain = (
-                    (generation.citations[0].domain if generation.citations else None)
-                    or classification.detected_domain
-                )
                 self.cma.record_turn(
                     session_id=session_id,
                     user_query=query,
                     resolved_query=effective_query,
                     assistant_response=generation.generated_answer,
                     query_type=classification.query_type.value,
-                    domain=turn_domain,
+                    domain=resolved_domain,
                     entities=classification.key_entities,
                     referenced_documents=list(doc_map.values()),
                     has_sufficient_evidence=generation.has_sufficient_evidence,
@@ -644,6 +761,32 @@ class QueryResolutionOrchestrator:
                 )
             except Exception:
                 pass
+
+        # --- Stage 8: Record Query Analytics & Gap Signals (M4.1) ---
+        if not generation.has_sufficient_evidence:
+            res_path = "unavailable"
+        elif generation.confidence.level == ConfidenceLevel.LOW:
+            res_path = "low_confidence"
+        else:
+            res_path = "answered"
+
+        elapsed_ms = self._record_analytics(
+            enabled=eff_log_analytics,
+            start_time=start_time,
+            query_text=query,
+            resolved_query=effective_query,
+            query_type=classification.query_type.value,
+            domain=resolved_domain,
+            resolution_path=res_path,
+            clarification_required=used_clarification_reply is not None,
+            clarification_resolved=used_clarification_reply is not None,
+            has_sufficient_evidence=generation.has_sufficient_evidence,
+            confidence=generation.confidence,
+            retrieval=retrieval,
+            citations=generation.citations,
+            topic_tags=memory_ctx.active_entities or classification.key_entities,
+            session_id=active_session,
+        )
 
         return OrchestrationResponse(
             original_query=query,
@@ -674,4 +817,5 @@ class QueryResolutionOrchestrator:
             unavailable_message=generation.unavailable_message,
             error=None,
             session_id=active_session,
+            response_time_ms=elapsed_ms,
         )

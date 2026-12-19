@@ -1,0 +1,224 @@
+{
+  "dataset_size": 9,
+  "domains_evaluated": [
+    "cloud_devops",
+    "healthcare",
+    "finance_compliance"
+  ],
+  "parameter_sweep": [
+    {
+      "chunk_size": 300,
+      "chunk_overlap": 30,
+      "total_indexed_chunks": 58,
+      "similarity_threshold": 0.25,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 0.0,
+      "avg_top_similarity": 0.626,
+      "mean_latency_ms": 39.05
+    },
+    {
+      "chunk_size": 300,
+      "chunk_overlap": 30,
+      "total_indexed_chunks": 58,
+      "similarity_threshold": 0.3,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 1.0,
+      "avg_top_similarity": 0.626,
+      "mean_latency_ms": 6.56
+    },
+    {
+      "chunk_size": 300,
+      "chunk_overlap": 30,
+      "total_indexed_chunks": 58,
+      "similarity_threshold": 0.35,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 1.0,
+      "avg_top_similarity": 0.626,
+      "mean_latency_ms": 6.11
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 60,
+      "total_indexed_chunks": 46,
+      "similarity_threshold": 0.25,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 0.0,
+      "avg_top_similarity": 0.6618,
+      "mean_latency_ms": 4.39
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 60,
+      "total_indexed_chunks": 46,
+      "similarity_threshold": 0.3,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 1.0,
+      "avg_top_similarity": 0.6618,
+      "mean_latency_ms": 3.9
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 60,
+      "total_indexed_chunks": 46,
+      "similarity_threshold": 0.35,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 1.0,
+      "avg_top_similarity": 0.6618,
+      "mean_latency_ms": 3.87
+    },
+    {
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "total_indexed_chunks": 35,
+      "similarity_threshold": 0.25,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 0.0,
+      "avg_top_similarity": 0.6484,
+      "mean_latency_ms": 4.4
+    },
+    {
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "total_indexed_chunks": 35,
+      "similarity_threshold": 0.3,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 1.0,
+      "avg_top_similarity": 0.6484,
+      "mean_latency_ms": 3.93
+    },
+    {
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "total_indexed_chunks": 35,
+      "similarity_threshold": 0.35,
+      "retrieval_hit_rate": 1.0,
+      "grounded_answer_accuracy": 1.0,
+      "ood_abstention_accuracy": 1.0,
+      "avg_top_similarity": 0.6484,
+      "mean_latency_ms": 4.08
+    }
+  ],
+  "before_optimization": {
+    "config": {
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "similarity_threshold": 0.35,
+      "m4_optimizations": false
+    },
+    "routing_accuracy": 1.0,
+    "clarification_accuracy": 1.0,
+    "retrieval_hit_rate": 1.0,
+    "grounded_answer_accuracy": 1.0,
+    "ood_abstention_accuracy": 1.0,
+    "avg_top_similarity": 0.6326,
+    "avg_confidence_score": 0.6334,
+    "mean_latency_ms": 4.3
+  },
+  "after_optimization": {
+    "config": {
+      "chunk_size": 400,
+      "chunk_overlap": 60,
+      "similarity_threshold": 0.35,
+      "m4_optimizations": true
+    },
+    "routing_accuracy": 1.0,
+    "clarification_accuracy": 1.0,
+    "retrieval_hit_rate": 1.0,
+    "grounded_answer_accuracy": 1.0,
+    "ood_abstention_accuracy": 1.0,
+    "avg_top_similarity": 0.6618,
+    "avg_confidence_score": 0.6587,
+    "mean_latency_ms": 4.9
+  },
+  "after_case_details": [
+    {
+      "query": "What is etcd in k8s cluster architecture?",
+      "actual_type": "factual",
+      "clarification_required": false,
+      "has_sufficient_evidence": true,
+      "top_similarity": 0.8074,
+      "confidence_score": 0.7732,
+      "latency_ms": 6.94
+    },
+    {
+      "query": "How does mTLS protect service-to-service traffic?",
+      "actual_type": "factual",
+      "clarification_required": false,
+      "has_sufficient_evidence": true,
+      "top_similarity": 0.5809,
+      "confidence_score": 0.5481,
+      "latency_ms": 4.86
+    },
+    {
+      "query": "How many participants are enrolled in Phase I clinical trials?",
+      "actual_type": "factual",
+      "clarification_required": false,
+      "has_sufficient_evidence": true,
+      "top_similarity": 0.572,
+      "confidence_score": 0.6066,
+      "latency_ms": 5.43
+    },
+    {
+      "query": "What is the domestic daily meal per diem cap?",
+      "actual_type": "factual",
+      "clarification_required": false,
+      "has_sufficient_evidence": true,
+      "top_similarity": 0.6449,
+      "confidence_score": 0.6326,
+      "latency_ms": 4.99
+    },
+    {
+      "query": "What is the step-by-step vendor onboarding workflow before issuing a PO?",
+      "actual_type": "procedural",
+      "clarification_required": false,
+      "has_sufficient_evidence": true,
+      "top_similarity": 0.5734,
+      "confidence_score": 0.5944,
+      "latency_ms": 5.68
+    },
+    {
+      "query": "Compare Standard Micro-Purchase and Enterprise RFP Contract procurement tiers.",
+      "actual_type": "comparative",
+      "clarification_required": false,
+      "has_sufficient_evidence": true,
+      "top_similarity": 0.6978,
+      "confidence_score": 0.706,
+      "latency_ms": 5.42
+    },
+    {
+      "query": "What does SOX require for financial audit logs?",
+      "actual_type": "factual",
+      "clarification_required": false,
+      "has_sufficient_evidence": true,
+      "top_similarity": 0.7565,
+      "confidence_score": 0.7499,
+      "latency_ms": 6.75
+    },
+    {
+      "query": "policy",
+      "actual_type": "ambiguous",
+      "clarification_required": true,
+      "has_sufficient_evidence": false,
+      "top_similarity": 0.0,
+      "confidence_score": 0.0,
+      "latency_ms": 0.29
+    },
+    {
+      "query": "What is the corporate jet fuel hedging policy for Mars flights?",
+      "actual_type": "factual",
+      "clarification_required": false,
+      "has_sufficient_evidence": false,
+      "top_similarity": 0.0,
+      "confidence_score": 0.0,
+      "latency_ms": 3.71
+    }
+  ]
+}

@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
+from backend.app.api.analytics import router as analytics_router
 from backend.app.api.clarification import router as clarification_router
 from backend.app.api.conversation_memory import router as memory_router
 from backend.app.api.orchestrator import router as orchestrator_router
@@ -24,8 +25,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="RAG Knowledge Assistant",
-    description="Document upload, multi-turn clarification & memory, and evidence-grounded question answering API.",
-    version="3.0.0",
+    description="Document upload, multi-turn clarification & memory, evidence-grounded QA, and query analytics API.",
+    version="4.0.0",
     docs_url=None,
     redoc_url=None,
     lifespan=lifespan,
@@ -46,6 +47,7 @@ app.include_router(response_generation_router)
 app.include_router(clarification_router)
 app.include_router(memory_router)
 app.include_router(orchestrator_router)
+app.include_router(analytics_router)
 
 
 def root():
@@ -65,6 +67,8 @@ def root():
             "memory_get": "GET /api/memory/session/{session_id}",
             "memory_clear": "DELETE /api/memory/session/{session_id}",
             "resolve": "POST /api/query/resolve",
+            "analytics_summary": "GET /api/analytics/summary",
+            "analytics_gaps": "GET /api/analytics/gaps",
         },
     }
 

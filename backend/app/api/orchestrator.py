@@ -8,6 +8,7 @@ from backend.app.agents.orchestrator import (
     OrchestrationResponse,
     QueryResolutionOrchestrator,
 )
+from backend.app.api.analytics import get_analytics_agent
 from backend.app.api.clarification import get_clarification_agent
 from backend.app.api.conversation_memory import get_conversation_memory_agent
 from backend.app.api.query_understanding import get_query_understanding_agent
@@ -29,6 +30,7 @@ def get_orchestrator() -> QueryResolutionOrchestrator:
             response_generation_agent=get_response_generation_agent(),
             clarification_agent=get_clarification_agent(),
             conversation_memory_agent=get_conversation_memory_agent(),
+            analytics_agent=get_analytics_agent(),
         )
     return _ORCHESTRATOR_INSTANCE
 

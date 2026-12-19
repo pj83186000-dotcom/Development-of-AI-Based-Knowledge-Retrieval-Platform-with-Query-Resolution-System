@@ -128,6 +128,15 @@ class RetrievalAgent:
         self._search_engine = SemanticSearchEngine(db_path=db_path)
 
     @staticmethod
+    def _is_near_duplicate(text_a: str, text_b: str, threshold: float = 0.85) -> bool:
+        """Detect near-duplicate sliding-window chunks using token Jaccard similarity."""
+        toks_a = set(text_a.lower().split())
+        toks_b = set(text_b.lower().split())
+        if not toks_a or not toks_b:
+            return False
+        return (len(toks_a & toks_b) / len(toks_a | toks_b)) >= threshold
+
+    @staticmethod
     def _extract_page_and_section(meta: Dict[str, Any]) -> tuple[Optional[int], Optional[str]]:
         """Extract page_number and section from chunk metadata when available."""
         page_number: Optional[int] = None
@@ -394,10 +403,18 @@ class RetrievalAgent:
         passages: List[RetrievedPassage] = []
         scores: List[float] = []
         metadata_list: List[SourceMetadata] = []
+        kept_doc_texts: Dict[str, List[str]] = {}
 
         for chunk in search_payload.retrieved_chunks:
+            if eff_top_k >= 2:
+                prev_texts = kept_doc_texts.get(chunk.document_id, [])
+                if any(self._is_near_duplicate(chunk.text, pt) for pt in prev_texts):
+                    continue
+                kept_doc_texts.setdefault(chunk.document_id, []).append(chunk.text)
+
             chunk_meta = dict(chunk.metadata or {})
             page_num, section = self._extract_page_and_section(chunk_meta)
+            assigned_rank = len(passages) + 1
 
             passages.append(
                 RetrievedPassage(
@@ -406,7 +423,7 @@ class RetrievalAgent:
                     document_name=chunk.document_name,
                     domain=chunk.domain,
                     chunk_index=chunk.chunk_index,
-                    rank=chunk.rank,
+                    rank=assigned_rank,
                     text=chunk.text,
                     similarity_score=chunk.similarity_score,
                     page_number=page_num,

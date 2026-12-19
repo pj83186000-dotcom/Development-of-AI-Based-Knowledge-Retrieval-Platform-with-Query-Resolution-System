@@ -529,6 +529,86 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.03);
             color: var(--text-main);
         }
+
+        /* M4.1 Query Analytics & Knowledge Gap Panel */
+        .analytics-panel summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .analytics-panel summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .analytics-body {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 780px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 0.75rem 0.9rem;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 0.2rem;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(110px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            align-items: end;
+        }
+
+        @media (max-width: 960px) {
+            .filter-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .gap-item {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 0.75rem 0.9rem;
+            margin-bottom: 0.6rem;
+        }
     </style>
 </head>
 <body>
@@ -568,6 +648,7 @@
                                 <option value="general">General</option>
                                 <option value="cloud_devops">Cloud &amp; DevOps</option>
                                 <option value="healthcare">Healthcare</option>
+                                <option value="finance_compliance">Finance &amp; Compliance</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -633,6 +714,7 @@
                             </label>
                         </div>
                         <div class="voice-status" id="voice-status">Voice ready. Click "Start Voice" to dictate your question before sending.</div>
+                        <div id="voice-compat-banner"></div>
                     </div>
 
                     <div class="row-3" style="margin-bottom:0.95rem;">
@@ -643,6 +725,7 @@
                                 <option value="general">General</option>
                                 <option value="cloud_devops">Cloud &amp; DevOps</option>
                                 <option value="healthcare">Healthcare</option>
+                                <option value="finance_compliance">Finance &amp; Compliance</option>
                             </select>
                         </div>
                         <div>
@@ -672,6 +755,88 @@
                 </div>
             </div>
         </div>
+
+        <!-- M4.1 Query Analytics & Knowledge Gap Detection Dashboard -->
+        <details class="analytics-panel card" id="analytics-panel">
+            <summary>
+                <span>Query Analytics &amp; Knowledge Gap Insights</span>
+                <span class="badge badge-cyan" id="analytics-summary-badge">Click to inspect usage, confidence &amp; gaps</span>
+            </summary>
+            <div class="analytics-body">
+                <div class="filter-row">
+                    <div>
+                        <label for="analytics-domain-filter">Domain</label>
+                        <select id="analytics-domain-filter" onchange="loadAnalyticsDashboard()">
+                            <option value="">All Domains</option>
+                            <option value="cloud_devops">Cloud &amp; DevOps</option>
+                            <option value="healthcare">Healthcare</option>
+                            <option value="finance_compliance">Finance &amp; Compliance</option>
+                            <option value="general">General</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="analytics-type-filter">Query Type</label>
+                        <select id="analytics-type-filter" onchange="loadAnalyticsDashboard()">
+                            <option value="">All Types</option>
+                            <option value="factual">Factual</option>
+                            <option value="procedural">Procedural</option>
+                            <option value="comparative">Comparative</option>
+                            <option value="ambiguous">Ambiguous</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="analytics-conf-filter">Confidence</label>
+                        <select id="analytics-conf-filter" onchange="loadAnalyticsDashboard()">
+                            <option value="">All Levels</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                            <option value="unavailable">Unavailable</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="analytics-status-filter">Resolution</label>
+                        <select id="analytics-status-filter" onchange="loadAnalyticsDashboard()">
+                            <option value="">All Statuses</option>
+                            <option value="answered">Answered</option>
+                            <option value="low_confidence">Low Confidence</option>
+                            <option value="unavailable">Unanswered / Unavailable</option>
+                            <option value="clarification_required">Clarification Required</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="analytics-start-date">From Date</label>
+                        <input type="text" id="analytics-start-date" placeholder="YYYY-MM-DD" onchange="loadAnalyticsDashboard()">
+                    </div>
+                    <div style="display:flex; gap:0.45rem;">
+                        <button type="button" class="btn btn-sm" style="width:100%;" onclick="loadAnalyticsDashboard()">Refresh</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="analytics-stats-grid">
+                    <div class="stat-box"><div class="stat-label">Total Queries</div><div class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Answered Rate</div><div class="stat-value">0%</div></div>
+                    <div class="stat-box"><div class="stat-label">Unanswered / Low Conf</div><div class="stat-value">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Avg Latency</div><div class="stat-value">0 ms</div></div>
+                </div>
+
+                <div class="row-2" style="margin-bottom:1rem;">
+                    <div class="stat-box">
+                        <div class="stat-label" style="margin-bottom:0.45rem;">Detected Knowledge Gaps</div>
+                        <div id="analytics-gaps-list" style="font-size:0.82rem; color:var(--text-secondary);">No recurring knowledge gaps detected yet.</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label" style="margin-bottom:0.45rem;">Common Themes &amp; Confidence Trends</div>
+                        <div id="analytics-themes-list" style="font-size:0.82rem; color:var(--text-secondary);">No themes recorded yet.</div>
+                    </div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label" style="margin-bottom:0.45rem;">Recent Unanswered, Low-Confidence &amp; Clarified Queries</div>
+                    <div id="analytics-events-table" style="overflow-x:auto; font-size:0.8rem; color:var(--text-secondary);">No analytics events recorded yet.</div>
+                </div>
+            </div>
+        </details>
     </div>
 
     <script>
@@ -889,16 +1054,35 @@
             el.style.color = isError ? '#fca5a5' : 'var(--text-secondary)';
         }
 
+        function normalizeVoiceTranscript(rawText) {
+            if (!rawText) return '';
+            let text = rawText
+                .replace(/\s+/g, ' ')
+                .replace(/\bquestion mark\b/gi, '?')
+                .replace(/\bperiod\b|\bfull stop\b/gi, '.')
+                .replace(/\bcomma\b/gi, ',')
+                .replace(/\s+([?.!,])/g, '$1')
+                .trim();
+            if (!text) return '';
+            return text.charAt(0).toUpperCase() + text.slice(1);
+        }
+
         function initSpeechRecognition() {
             const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
             const startBtn = document.getElementById('voice-start-btn');
             const restartBtn = document.getElementById('voice-restart-btn');
+            const compatBanner = document.getElementById('voice-compat-banner');
+            const ttsSupported = ('speechSynthesis' in window);
             if (!SpeechRecognitionCtor) {
                 startBtn.disabled = true;
                 restartBtn.disabled = true;
                 setVoiceStatus('Voice recognition is not supported in this browser. Keyboard input works normally.');
+                if (compatBanner) {
+                    compatBanner.innerHTML = `<div class="alert alert-warn" style="margin-top:0.35rem; padding:0.5rem 0.75rem; font-size:0.78rem;">Web Speech STT is unavailable in this browser${ttsSupported ? ' (TTS playback remains available)' : ''}. Type your query directly.</div>`;
+                }
                 return null;
             }
+            if (compatBanner) compatBanner.innerHTML = '';
             return SpeechRecognitionCtor;
         }
 
@@ -916,6 +1100,7 @@
                 speechRecognition.lang = document.getElementById('voice-lang-select').value || 'en-US';
                 speechRecognition.interimResults = true;
                 speechRecognition.continuous = false;
+                speechRecognition.maxAlternatives = 1;
 
                 let finalTranscript = '';
 
@@ -937,7 +1122,7 @@
                             interim += transcript;
                         }
                     }
-                    const combined = (finalTranscript + interim).trim();
+                    const combined = normalizeVoiceTranscript(finalTranscript + interim);
                     if (combined) {
                         document.getElementById('query-input').value = combined;
                     }
@@ -947,9 +1132,9 @@
                     const errMap = {
                         'not-allowed': 'Microphone permission was denied. Please allow microphone access or type your question.',
                         'service-not-allowed': 'Speech recognition permission was blocked by the browser.',
-                        'no-speech': 'No speech was detected. Click "Restart Voice" to try again.',
+                        'no-speech': 'No speech detected. Check your microphone and click "Restart Voice" to try again.',
                         'audio-capture': 'No working microphone was found.',
-                        'network': 'Speech recognition encountered a network error.',
+                        'network': 'Speech service network error. Click "Restart Voice" or type your query.',
                         'aborted': 'Voice capture stopped.'
                     };
                     setVoiceStatus(errMap[event.error] || `Voice input error: ${event.error}`, event.error !== 'aborted');
@@ -960,8 +1145,10 @@
                     document.getElementById('voice-start-btn').disabled = false;
                     document.getElementById('voice-start-btn').classList.remove('btn-voice-active');
                     document.getElementById('voice-stop-btn').disabled = true;
-                    const qVal = document.getElementById('query-input').value.trim();
-                    if (qVal) {
+                    const qInput = document.getElementById('query-input');
+                    const normalized = normalizeVoiceTranscript(qInput.value);
+                    if (normalized) {
+                        qInput.value = normalized;
                         setVoiceStatus('Transcription ready in the question box. Review or click "Get Grounded Answer".');
                     }
                 };
@@ -1107,6 +1294,7 @@
                 const data = await res.json();
                 renderAnswer(data, threshold);
                 loadConversationMemory();
+                loadAnalyticsDashboard();
             } catch (err) {
                 container.innerHTML = `<div class="card"><div class="alert alert-warn" style="margin-top:0;">${escapeHtml(err.message)}</div></div>`;
             }
@@ -1348,11 +1536,130 @@
             }
         });
 
+        async function loadAnalyticsDashboard() {
+            const params = new URLSearchParams();
+            const domain = document.getElementById('analytics-domain-filter')?.value;
+            const qType = document.getElementById('analytics-type-filter')?.value;
+            const confLevel = document.getElementById('analytics-conf-filter')?.value;
+            const resStatus = document.getElementById('analytics-status-filter')?.value;
+            const startDate = document.getElementById('analytics-start-date')?.value?.trim();
+
+            if (domain) params.set('domain', domain);
+            if (qType) params.set('query_type', qType);
+            if (confLevel) params.set('confidence_level', confLevel);
+            if (resStatus) params.set('resolution_status', resStatus);
+            if (startDate) params.set('start_date', startDate);
+
+            try {
+                const res = await fetch(`/api/analytics/summary?${params.toString()}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                const total = data.total_queries || 0;
+                const answeredPct = total > 0 ? ((data.answered_queries / total) * 100).toFixed(1) + '%' : '0%';
+                const gapSignals = (data.unanswered_queries || 0) + (data.low_confidence_queries || 0);
+
+                const badge = document.getElementById('analytics-summary-badge');
+                if (badge) {
+                    badge.innerText = `${total} queries • ${data.knowledge_gaps?.length || 0} gap(s) • ${(data.avg_response_time_ms || 0).toFixed(1)} ms avg`;
+                }
+
+                const statsGrid = document.getElementById('analytics-stats-grid');
+                if (statsGrid) {
+                    statsGrid.innerHTML = `
+                        <div class="stat-box"><div class="stat-label">Total Queries</div><div class="stat-value">${total}</div></div>
+                        <div class="stat-box"><div class="stat-label">Grounded Answered</div><div class="stat-value">${data.answered_queries || 0} (${answeredPct})</div></div>
+                        <div class="stat-box"><div class="stat-label">Unanswered / Low Conf</div><div class="stat-value">${gapSignals}</div></div>
+                        <div class="stat-box"><div class="stat-label">Avg Conf / Latency</div><div class="stat-value">${((data.avg_confidence_score || 0) * 100).toFixed(1)}% / ${(data.avg_response_time_ms || 0).toFixed(0)}ms</div></div>
+                    `;
+                }
+
+                const gapsEl = document.getElementById('analytics-gaps-list');
+                if (gapsEl) {
+                    const gaps = data.knowledge_gaps || [];
+                    if (gaps.length === 0) {
+                        gapsEl.innerHTML = '<p style="color:var(--text-muted);">No recurring unanswered or low-confidence knowledge gaps detected.</p>';
+                    } else {
+                        gapsEl.innerHTML = gaps.map(g => `
+                            <div class="gap-item">
+                                <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+                                    <strong style="color:#fef08a;">${escapeHtml(g.theme)}</strong>
+                                    <span class="badge badge-amber">${g.occurrence_count || 0}x &bull; ${escapeHtml((g.domains || []).join(', '))} &bull; ${escapeHtml((g.gap_severity || 'medium').toUpperCase())}</span>
+                                </div>
+                                <div style="font-size:0.78rem; color:#fde68a; margin-top:4px;">Sample: "${escapeHtml((g.sample_queries && g.sample_queries[0]) || '')}"</div>
+                                <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:2px;">${escapeHtml(g.recommended_action || '')}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                const themesEl = document.getElementById('analytics-themes-list');
+                if (themesEl) {
+                    const themes = data.recurring_themes || [];
+                    const trends = data.confidence_trend || [];
+                    let tHtml = '';
+                    if (themes.length > 0) {
+                        tHtml += themes.slice(0, 5).map(t =>
+                            `<div style="margin-bottom:4px;"><span class="code-id">${escapeHtml(t.theme)}</span> &bull; ${t.query_count}x (${escapeHtml((t.domains || []).join(', '))})</div>`
+                        ).join('');
+                    } else {
+                        tHtml += '<p style="color:var(--text-muted);">No recurring themes yet.</p>';
+                    }
+                    if (trends.length > 0) {
+                        tHtml += `<div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border-soft); font-size:0.76rem;"><strong>Daily Trends:</strong> ${trends.slice(-3).map(tr => `${escapeHtml(tr.date)}: ${(tr.avg_confidence_score * 100).toFixed(0)}% (${tr.query_count}q)`).join(' | ')}</div>`;
+                    }
+                    themesEl.innerHTML = tHtml;
+                }
+
+                const tableEl = document.getElementById('analytics-events-table');
+                if (tableEl) {
+                    const events = data.unanswered_and_low_confidence || [];
+                    if (events.length === 0) {
+                        tableEl.innerHTML = '<p style="color:var(--text-muted);">No unanswered or low-confidence query events found.</p>';
+                    } else {
+                        tableEl.innerHTML = `
+                            <table class="styled-table">
+                                <thead>
+                                    <tr>
+                                        <th>Query</th>
+                                        <th>Domain</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Confidence</th>
+                                        <th>Latency</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${events.slice(0, 12).map(ev => `
+                                        <tr>
+                                            <td>${escapeHtml(ev.query_text)}</td>
+                                            <td><span class="code-id">${escapeHtml(ev.domain)}</span></td>
+                                            <td>${escapeHtml(ev.query_type)}</td>
+                                            <td>${escapeHtml(ev.resolution_path)}</td>
+                                            <td>${escapeHtml(ev.confidence_level)} (${(Number(ev.confidence_score || 0) * 100).toFixed(0)}%)</td>
+                                            <td>${Number(ev.response_time_ms || 0).toFixed(1)} ms</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load analytics:', err);
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            stopSpeech();
+            stopVoiceInput();
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             updateSessionPill();
             initSpeechRecognition();
             loadDocumentList();
             loadConversationMemory();
+            loadAnalyticsDashboard();
         });
     </script>
 </body>

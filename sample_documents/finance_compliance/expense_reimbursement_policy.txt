@@ -1,0 +1,14 @@
+# Corporate Expense Reimbursement Policy
+
+1. Purpose and Submission Window
+Employees must submit all business travel and client expense claims within 30 calendar days of transaction settlement. Itemized receipts are mandatory for any single expense exceeding $25.
+
+2. Daily Meal Per Diem and Lodging Limits
+- Domestic meal per diem cap: $75 per day (alcohol excluded).
+- International meal per diem cap: $110 per day.
+- Standard hotel lodging limit: $240 per night before taxes unless pre-approved for high-cost metro conferences.
+
+3. Approval Thresholds
+- Claims up to $500 require direct line-manager approval.
+- Claims between $501 and $5,000 require both department head and finance controller sign-off.
+- Claims above $5,000 require Chief Financial Officer (CFO) dual authorization prior to disbursement.

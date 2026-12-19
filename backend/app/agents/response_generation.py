@@ -42,11 +42,18 @@ _LOWERCASE_TECH_PREFIXES = (
 
 
 def _tokenize_terms(text: str, min_len: int = 2) -> Set[str]:
-    """Extract normalized non-stopword content tokens."""
-    return {
-        t for t in _TOKEN_RE.findall(text.lower())
-        if len(t) >= min_len and t not in _STOPWORDS
-    }
+    """Extract normalized non-stopword content tokens, splitting snake_case and stripping trailing dots."""
+    tokens: Set[str] = set()
+    for raw in _TOKEN_RE.findall(text.lower()):
+        cleaned = raw.strip(".")
+        if len(cleaned) >= min_len and cleaned not in _STOPWORDS:
+            tokens.add(cleaned)
+        if "_" in cleaned:
+            for part in cleaned.split("_"):
+                part_clean = part.strip(".")
+                if len(part_clean) >= min_len and part_clean not in _STOPWORDS:
+                    tokens.add(part_clean)
+    return tokens
 
 
 def _stem_simple(term: str) -> str:
@@ -244,7 +251,8 @@ class GroundedExtractiveSynthesisProvider(ResponseGeneratorProvider):
                 is_clean = self._is_clean_evidence_unit(unit)
                 unit_stems = {_stem_simple(t) for t in _tokenize_terms(unit, min_len=2)}
                 overlap = (len(query_stems & unit_stems) / len(query_stems)) if query_stems else 0.0
-                unit_score = (0.55 * overlap) + (0.45 * max(0.0, float(chunk.similarity_score)))
+                exact_num_bonus = 0.06 if any(ch.isdigit() for ch in unit) and overlap > 0.0 else 0.0
+                unit_score = (0.68 * overlap) + (0.32 * max(0.0, float(chunk.similarity_score))) + exact_num_bonus
                 raw_candidates.append((is_clean, unit_score, overlap, chunk_pos, unit_idx, unit, chunk))
 
         clean_only = [c for c in raw_candidates if c[0]]
@@ -455,25 +463,25 @@ class ResponseGenerationAgent:
     SYSTEM_PROMPT = (
         "You are the Response Generation Agent for an AI-Based Knowledge Retrieval Platform.\n"
         "STRICT GROUNDING RULES:\n"
-        "1. Answer ONLY using facts, values, and steps explicitly present in the supplied Retrieved Context.\n"
-        "2. Do NOT invent information, extrapolate external facts, or add unsupported details.\n"
-        "3. Clearly distinguish information supported by the retrieved context from any aspect that is missing.\n"
-        "4. If the supplied context does not contain sufficient evidence to answer the query, state this clearly.\n"
+        "1. Answer ONLY using facts, figures, thresholds, and steps explicitly present in the supplied Retrieved Context.\n"
+        "2. Never invent information, extrapolate external knowledge, or alter numerical values/units.\n"
+        "3. Separate verified evidence from unsupported sub-questions; explicitly state any missing evidence.\n"
+        "4. If the supplied context does not contain sufficient evidence to answer the query, clearly abstain.\n"
         "5. Cite ONLY actual retrieved chunks using [Doc: <document_name>, Chunk: <chunk_index>]. Never fabricate citations."
     )
 
     QUERY_TYPE_PROMPTS: Dict[QueryType, str] = {
         QueryType.FACTUAL: (
-            "Task Style (FACTUAL): Provide a direct, accurate factual answer stating exact definitions, "
-            "metrics, thresholds, or roles strictly as documented in the retrieved context, with inline citations."
+            "Task Style (FACTUAL): Provide a direct, concise factual answer preserving exact figures, "
+            "compliance limits, thresholds, or roles as documented in the retrieved context, with inline citations."
         ),
         QueryType.PROCEDURAL: (
-            "Task Style (PROCEDURAL): Present a clear, ordered step-by-step response capturing the exact "
-            "workflow, configuration steps, or clinical protocol documented in the retrieved context, with inline citations."
+            "Task Style (PROCEDURAL): Present an ordered step-by-step response capturing the exact "
+            "workflow, approval sequence, or clinical/operational protocol from the retrieved context, with inline citations."
         ),
         QueryType.COMPARATIVE: (
-            "Task Style (COMPARATIVE): Contrast the referenced items, technologies, or cohorts strictly using "
-            "documented attributes from the retrieved context. Explicitly note if one side lacks supporting evidence."
+            "Task Style (COMPARATIVE): Contrast the referenced items, policies, or cohorts strictly using "
+            "documented metrics and attributes from the retrieved context. Flag if either side lacks evidence."
         ),
         QueryType.AMBIGUOUS: (
             "Task Style (AMBIGUOUS): Do not guess intent or generate an unsupported answer; defer to clarification."
