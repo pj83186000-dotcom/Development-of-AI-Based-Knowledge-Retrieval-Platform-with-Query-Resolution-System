@@ -4,21 +4,30 @@ Provides robust connection handling, foreign-key enforcement, and schema initial
 """
 
 import os
+import shutil
 import sqlite3
 from pathlib import Path
 from typing import Optional
 
 DEFAULT_DB_PATH = Path("data/knowledge_base.db")
+SERVERLESS_TMP_DB_PATH = Path("/tmp/knowledge_base.db")
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 
 
 def get_db_path(custom_path: Optional[str] = None) -> Path:
-    """Return database file Path, honoring environment variable or custom argument."""
+    """Return database file Path, honoring environment variable, custom argument, or writable serverless fallback."""
     if custom_path:
         return Path(custom_path)
     env_path = os.getenv("KNOWLEDGE_BASE_DB_PATH")
     if env_path:
         return Path(env_path)
+    if os.getenv("VERCEL"):
+        if not SERVERLESS_TMP_DB_PATH.exists() and DEFAULT_DB_PATH.exists():
+            try:
+                shutil.copy2(DEFAULT_DB_PATH, SERVERLESS_TMP_DB_PATH)
+            except OSError:
+                pass
+        return SERVERLESS_TMP_DB_PATH
     return DEFAULT_DB_PATH
 
 

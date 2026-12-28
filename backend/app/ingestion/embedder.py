@@ -9,9 +9,9 @@ import os
 from typing import List, Optional
 import numpy as np
 
-# Force offline mode for local files when available
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+# Use writable HuggingFace cache path on serverless platforms if needed
+if os.getenv("VERCEL") and "HF_HOME" not in os.environ:
+    os.environ["HF_HOME"] = "/tmp/huggingface"
 
 from sentence_transformers import SentenceTransformer
 
