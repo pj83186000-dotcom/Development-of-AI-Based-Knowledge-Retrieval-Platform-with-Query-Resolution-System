@@ -43,7 +43,11 @@ $env:TRANSFORMERS_OFFLINE="1"
 
 ## Documentation & Deliverables
 
-- **Agile Documentation:** [documentation/agile_documentation.md](documentation/agile_documentation.md)
+- **Agile Documentation (Markdown):** [documentation/agile_documentation.md](documentation/agile_documentation.md)
+- **Filled Agile Workbooks:**
+  - [documentation/agile_artifacts/Agile_Template_Filled.xls](documentation/agile_artifacts/Agile_Template_Filled.xls) (Product Backlog, Sprint Backlog, Stand up Meeting, Retrospection)
+  - [documentation/agile_artifacts/Defect_Tracker_Filled.xlsx](documentation/agile_artifacts/Defect_Tracker_Filled.xlsx)
+  - [documentation/agile_artifacts/Unit_Test_Plan_Filled.xlsx](documentation/agile_artifacts/Unit_Test_Plan_Filled.xlsx)
 - **Technical Documentation:** [documentation/technical_documentation.md](documentation/technical_documentation.md)
 - **Final Project Report:** [documentation/final_project_report.md](documentation/final_project_report.md)
 - **Executive Presentation (PPTX):** [documentation/RAG_Knowledge_Assistant_Presentation.pptx](documentation/RAG_Knowledge_Assistant_Presentation.pptx)
@@ -53,7 +57,8 @@ $env:TRANSFORMERS_OFFLINE="1"
 
 ## Deployment
 
-Includes [Dockerfile.vercel](Dockerfile.vercel) configured for containerized deployment (Vercel Functions Container Runtime / Docker hosts) with CPU PyTorch, pre-cached `all-MiniLM-L6-v2` weights, and automatic serverless `/tmp` SQLite fallback.
+- **Live Vercel Production URL:** https://rag-knowledge-assistant-azure.vercel.app
+- Includes [Dockerfile.vercel](Dockerfile.vercel) configured for containerized deployment (Vercel Functions Container Runtime / Docker hosts) with CPU PyTorch, pre-cached `all-MiniLM-L6-v2` weights, and automatic serverless `/tmp` SQLite fallback.
 
 ---
 

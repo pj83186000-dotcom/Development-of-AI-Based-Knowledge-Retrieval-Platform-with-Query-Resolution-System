@@ -106,3 +106,13 @@
 | Grounded RAG Pipeline | `backend/app/agents/query_understanding.py`, `retrieval_agent.py`, `response_generation.py`, `orchestrator.py` | `test_query_understanding.py`, `test_retrieval_agent.py`, `test_response_generation.py`, `test_orchestrator.py` |
 | Clarification, Memory, Voice & Transparency | `clarification_agent.py`, `conversation_memory.py`, `frontend/index.html` | `test_clarification_agent.py`, `test_conversation_memory.py`, `test_e2e_workflow_and_ui.py` |
 | Analytics, 3-Domain E2E & Optimization | `analytics_agent.py`, `backend/app/api/analytics.py`, `scripts/*` | `test_analytics.py`, `test_e2e_multidomain.py`, `scripts/evaluate_m4_optimization.py`, `scripts/run_final_demo.py` |
+
+---
+
+## 7. Completed Agile Excel Workbooks & Live Deployment
+
+- **Agile Template (Product Backlog, Sprint Backlog, Stand up Meeting, Retrospection):** [documentation/agile_artifacts/Agile_Template_Filled.xls](agile_artifacts/Agile_Template_Filled.xls)
+- **Defect Tracker:** [documentation/agile_artifacts/Defect_Tracker_Filled.xlsx](agile_artifacts/Defect_Tracker_Filled.xlsx)
+- **Unit Test Plan:** [documentation/agile_artifacts/Unit_Test_Plan_Filled.xlsx](agile_artifacts/Unit_Test_Plan_Filled.xlsx)
+- **Live Vercel Production Deployment:** https://rag-knowledge-assistant-azure.vercel.app
+
